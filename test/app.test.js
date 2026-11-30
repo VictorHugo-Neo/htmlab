@@ -160,6 +160,23 @@ test('visualizador: tela cheia, só leitura até para quem é dono', async () =>
   assert.match((await call('GET', '/projeto/vitrine')).text, /href="\/aluno\//);
 });
 
+test('galeria: ordena, mantém filtros nos links e anuncia a busca', async () => {
+  const { cookie } = await signup('Duda');
+  await upload(cookie, { 'index.html': 'x' }, { title: 'Ábaco galeria', description: 'Conta bolinhas' });
+  await upload(cookie, { 'index.html': 'x' }, { title: 'Zebra galeria' });
+  const order = (t) => t.indexOf('Ábaco galeria</a>') < t.indexOf('Zebra galeria</a>');
+  const recent = (await call('GET', '/?q=galeria')).text;
+  const byName = (await call('GET', '/?q=galeria&ordem=nome')).text;
+  assert.equal(order(recent), false);
+  assert.equal(order(byName), true);
+  assert.equal(order((await call('GET', '/?q=galeria&ordem=DROP')).text), false, 'ordem desconhecida vira a padrão');
+  assert.match(byName, /<title>Busca por galeria · HTMLab/);
+  assert.match(byName, /2 projetos com “galeria”/);
+  assert.match(byName, /name="ordem" value="nome"/);
+  assert.match(byName, /Conta bolinhas/);
+  assert.match((await call('GET', '/?q=inexistente')).text, /Nenhum projeto com “inexistente”/);
+});
+
 test('CSS e JS têm versão no endereço', async () => {
   const { text } = await call('GET', '/');
   for (const f of ['style.css', 'app.js']) {

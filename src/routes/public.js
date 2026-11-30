@@ -1,30 +1,14 @@
 import path from 'node:path';
 import { Router } from 'express';
 import { db, fold, siteDir, coverPath } from '../db.js';
+import { CARD, galleryClasses, listGallery, readFilters } from '../gallery.js';
 
 export const publicRoutes = Router();
-const PER_PAGE = 24;
-const CARD = `p.id, p.slug, p.title, p.description, p.authors, p.version, p.auto_cover, p.custom_cover, p.updated_at, p.created_at,
-  p.visibility, p.blocked, p.user_id, u.name AS owner_name, u.class_name`;
 
 publicRoutes.get('/', (req, res) => {
-  const q = String(req.query.q ?? '').trim().slice(0, 80);
-  const turma = String(req.query.turma ?? '').trim().slice(0, 60);
-  const where = ["p.visibility = 'public'", 'p.blocked = 0'];
-  const args = [];
-  if (q) {
-    where.push("fold(p.title || ' ' || p.description || ' ' || p.authors || ' ' || u.name) LIKE ? ESCAPE '\\'");
-    args.push(`%${fold(q).replace(/[\\%_]/g, '\\$&')}%`);
-  }
-  if (turma) { where.push('fold(u.class_name) = ?'); args.push(fold(turma)); }
-  const from = `FROM projects p JOIN users u ON u.id = p.user_id WHERE ${where.join(' AND ')}`;
-  const total = db.prepare(`SELECT COUNT(*) n ${from}`).get(...args).n;
-  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
-  const page = Math.min(pages, Math.max(1, parseInt(req.query.pagina, 10) || 1));
-  const projects = db.prepare(`SELECT ${CARD} ${from} ORDER BY p.created_at DESC, p.id DESC LIMIT ? OFFSET ?`).all(...args, PER_PAGE, (page - 1) * PER_PAGE);
-  const classes = db.prepare(`SELECT MIN(u.class_name) name FROM projects p JOIN users u ON u.id = p.user_id
-    WHERE p.visibility = 'public' AND p.blocked = 0 AND u.class_name <> '' GROUP BY fold(u.class_name) ORDER BY 1`).all().map((r) => r.name);
-  res.render('home', { title: 'HTMLab', projects, total, page, pages, q, turma, classes, fold });
+  const filters = readFilters(req.query);
+  const title = filters.q ? `Busca por ${filters.q}` : filters.turma ? `Projetos de ${filters.turma}` : 'HTMLab';
+  res.render('home', { title, ...filters, ...listGallery(filters), classes: galleryClasses(), fold });
 });
 
 publicRoutes.get('/projeto/:slug', (req, res, next) => {

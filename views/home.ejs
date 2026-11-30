@@ -1,38 +1,54 @@
 <%- include('partials/top') %>
-<% const link = (o) => { const s = new URLSearchParams(); const v = { q, turma, ...o }; for (const k in v) if (v[k]) s.set(k, v[k]); return s.size ? '/?' + s : '/'; }; %>
-<section class="board">
-  <div class="wrap board-in">
+<%
+const link = (o) => { const s = new URLSearchParams(); const v = { q, turma, ordem: ordem === 'nome' ? ordem : '', ...o }; for (const k in v) if (v[k]) s.set(k, v[k]); return s.size ? '/?' + s : '/'; };
+const filtered = Boolean(q || turma);
+const showClasses = classes.length > 1 || turma;
+const showOrder = total > 1;
+%>
+<section class="wrap gallery">
+  <div class="gallery-head">
     <h1>Abra e use o que os alunos construíram</h1>
     <form class="search" action="/" role="search">
       <label class="sr" for="q">Buscar por projeto ou aluno</label>
-      <input id="q" name="q" type="search" value="<%= q %>" placeholder="Projeto ou aluno">
+      <input id="q" name="q" type="search" value="<%= q %>" placeholder="Projeto ou aluno" maxlength="80" autocomplete="off" enterkeyhint="search">
       <% if (turma) { %><input type="hidden" name="turma" value="<%= turma %>"><% } %>
-      <button class="btn chalk">Buscar</button>
+      <% if (ordem === 'nome') { %><input type="hidden" name="ordem" value="nome"><% } %>
+      <button class="btn">Buscar</button>
     </form>
-    <% if (classes.length) { %>
-    <nav class="classes" aria-label="Filtrar por turma">
+  </div>
+  <% if (showClasses || showOrder) { %>
+  <div class="filters">
+    <% if (showClasses) { %>
+    <nav class="tabs classes" aria-label="Filtrar por turma">
       <a href="<%= link({ turma: '' }) %>" <%- turma ? '' : 'aria-current="true"' %>>Todas as turmas</a>
       <% for (const c of classes) { %><a href="<%= link({ turma: c }) %>" <%- fold(c) === fold(turma) ? 'aria-current="true"' : '' %>><%= c %></a><% } %>
     </nav>
     <% } %>
-  </div>
-</section>
-<section class="wrap">
-  <h2 class="sr">Projetos</h2>
-  <% if (q || turma) { %><p class="count"><%= plural(total, 'projeto encontrado', 'projetos encontrados') %>. <a href="/">Limpar busca</a></p><% } %>
-  <% if (projects.length) { %>
-    <ul class="works"><% for (const p of projects) { %><%- include('partials/card', { p }) %><% } %></ul>
-    <% if (pages > 1) { %>
-    <nav class="pager" aria-label="Páginas">
-      <% if (page > 1) { %><a class="btn line" href="<%= link({ pagina: page - 1 }) %>">Anterior</a><% } %>
-      <span>Página <%= page %> de <%= pages %></span>
-      <% if (page < pages) { %><a class="btn line" href="<%= link({ pagina: page + 1 }) %>">Próxima</a><% } %>
+    <% if (showOrder) { %>
+    <nav class="order" aria-label="Ordenar projetos"><span>Ordem</span>
+      <a href="<%= link({ ordem: '' }) %>" <%- ordem === 'recentes' ? 'aria-current="true"' : '' %>>Recentes</a>
+      <a href="<%= link({ ordem: 'nome' }) %>" <%- ordem === 'nome' ? 'aria-current="true"' : '' %>>De A a Z</a>
     </nav>
     <% } %>
-  <% } else if (q || turma) { %>
-    <div class="empty"><h3>Nada com essa busca</h3><p>Tente só uma parte do nome ou veja todas as turmas.</p></div>
+  </div>
+  <% } %>
+  <% if (filtered && total) { %>
+  <div class="found"><h2><%= plural(total, 'projeto', 'projetos') %><% if (q) { %> com “<%= q %>”<% } %><% if (turma) { %> em <%= turma %><% } %></h2><a href="<%= link({ q: '', turma: '' }) %>">Limpar filtros</a></div>
+  <% } else if (total) { %><h2 class="sr">Projetos</h2><% } %>
+  <% if (projects.length) { %>
+    <ul class="works"><% for (const p of projects) { %><%- include('partials/card', { p, level: 3 }) %><% } %></ul>
+    <% if (pages > 1) { %>
+    <nav class="pager" aria-label="Páginas">
+      <% if (page > 1) { %><a class="btn line" rel="prev" href="<%= link({ pagina: page - 1 }) %>">Anterior</a><% } %>
+      <span>Página <%= page %> de <%= pages %></span>
+      <% if (page < pages) { %><a class="btn line" rel="next" href="<%= link({ pagina: page + 1 }) %>">Próxima</a><% } %>
+    </nav>
+    <% } %>
+  <% } else if (filtered) { %>
+    <div class="empty"><h2>Nenhum projeto<% if (q) { %> com “<%= q %>”<% } %><% if (turma) { %> em <%= turma %><% } %></h2><p>Tente só uma parte do nome, sem se preocupar com acentos.</p>
+      <div class="actions"><% if (q && turma) { %><a class="btn" href="<%= link({ turma: '' }) %>">Buscar em todas as turmas</a><% } %><a class="btn line" href="/">Ver todos os projetos</a></div></div>
   <% } else { %>
-    <div class="empty"><h3>O quadro ainda está limpo</h3><p>Nenhum projeto foi publicado. O primeiro pode ser o seu.</p>
+    <div class="empty"><h2>O quadro ainda está limpo</h2><p>Nenhum projeto foi publicado. O primeiro pode ser o seu.</p>
       <a class="btn" href="<%= user ? '/painel/novo' : '/cadastro' %>"><%= user ? 'Enviar projeto' : 'Criar conta e enviar' %></a></div>
   <% } %>
 </section>

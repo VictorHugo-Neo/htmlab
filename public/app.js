@@ -5,6 +5,20 @@ for (const f of document.querySelectorAll('form[data-confirm]')) {
   f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
 }
 
+/* Menu da conta: fecha com Esc, com clique fora ou quando o foco sai */
+for (const menu of document.querySelectorAll('[data-menu]')) {
+  const close = () => { menu.open = false; };
+  document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target)) close(); });
+  menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget)) close(); });
+  menu.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.open) { close(); menu.querySelector('summary').focus(); }
+  });
+}
+
+/* Em tela estreita a lista de turmas rola: mostra a escolhida */
+const chosen = document.querySelector('.classes [aria-current]');
+if (chosen) chosen.parentElement.scrollLeft = chosen.offsetLeft - chosen.parentElement.offsetLeft;
+
 /* Visualizador de projeto: só muda o jeito de ver, nunca o projeto */
 const preview = document.querySelector('[data-preview]');
 if (preview) {

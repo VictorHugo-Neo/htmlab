@@ -1,4 +1,14 @@
 </main>
-<footer class="foot"><div class="wrap">HTMLab. Cada projeto pertence a quem o criou.</div></footer>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p><strong>HTMLab</strong>Sites, jogos e sistemas feitos por alunos. Cada projeto pertence a quem o criou.</p>
+    <nav aria-label="Rodapé">
+      <a href="/">Projetos</a>
+      <% if (user) { %><a href="/painel">Meus projetos</a><a href="/painel/novo">Enviar projeto</a><a href="/conta">Minha conta</a>
+      <% } else { %><a href="/entrar">Entrar</a><a href="/cadastro">Criar conta</a><% } %>
+      <a href="#topo">Voltar ao topo</a>
+    </nav>
+  </div>
+</footer>
 </body>
 </html>

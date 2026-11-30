@@ -1,10 +1,11 @@
 <li class="work">
-  <a href="/projeto/<%= p.slug %>">
-    <span class="thumb tone-<%= p.id % 4 %>">
-      <% if (p.custom_cover || p.auto_cover) { %><img src="/capa/<%= p.slug %>?v=<%= p.updated_at %>" alt="" loading="lazy" decoding="async">
-      <% } else { %><span class="thumb-title" aria-hidden="true"><%= p.title %></span><% } %>
-    </span>
-    <span class="work-title"><%= p.title %></span>
-  </a>
-  <span class="work-by"><%= p.authors %><% if (p.class_name) { %>, <%= p.class_name %><% } %></span>
+  <span class="thumb tone-<%= p.id % 4 %>">
+    <% if (p.custom_cover || p.auto_cover) { %><img src="/capa/<%= p.slug %>?v=<%= p.updated_at %>" alt="" loading="lazy" decoding="async">
+    <% } else { %><svg class="thumb-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 9 4 16l7 7M21 9l7 7-7 7"/></svg><% } %>
+  </span>
+  <div class="work-text">
+    <h<%= level %> class="work-title"><a href="/projeto/<%= p.slug %>"><%= p.title %></a></h<%= level %>>
+    <p class="work-by"><%= p.authors %><% if (p.class_name) { %>, <%= p.class_name %><% } %></p>
+    <% if (p.description) { %><p class="work-about"><%= p.description %></p><% } %>
+  </div>
 </li>

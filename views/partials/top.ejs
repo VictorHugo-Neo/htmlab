@@ -1,23 +1,31 @@
 <%- include('head') %>
+<% const here = (p) => (path === p ? 'aria-current="page"' : ''); %>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header class="bar">
+<header class="bar" id="topo">
   <div class="wrap bar-in">
-    <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 9 4 16l7 7M21 9l7 7-7 7" /></svg>HTMLab</a>
+    <a class="brand" href="/" aria-label="HTMLab, página inicial"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 9 4 16l7 7M21 9l7 7-7 7" /></svg>HTMLab</a>
     <nav aria-label="Principal">
-      <a href="/" <%- path === '/' ? 'aria-current="page"' : '' %>>Projetos</a>
+      <a class="wide" href="/" <%- here('/') %>>Projetos</a>
       <% if (user) { %>
-        <a href="/painel" <%- path === '/painel' ? 'aria-current="page"' : '' %>>Meus projetos</a>
-        <a href="/conta" <%- path === '/conta' ? 'aria-current="page"' : '' %>>Conta</a>
-        <% if (user.role === 'admin') { %><a href="/admin" <%- path === '/admin' ? 'aria-current="page"' : '' %>>Administração</a><% } %>
-        <form method="post" action="/sair"><button class="linkish">Sair</button></form>
-        <a class="btn chalk" href="/painel/novo">Enviar projeto</a>
+        <a class="wide" href="/painel" <%- here('/painel') %>>Meus projetos</a>
+        <details class="menu" data-menu>
+          <summary><span class="menu-name"><%= user.name.split(' ')[0] %></span><span class="sr">, menu da conta</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <ul>
+            <li class="slim"><a href="/" <%- here('/') %>>Projetos</a></li>
+            <li class="slim"><a href="/painel" <%- here('/painel') %>>Meus projetos</a></li>
+            <li><a href="/conta" <%- here('/conta') %>>Minha conta</a></li>
+            <% if (user.role === 'admin') { %><li><a href="/admin" <%- here('/admin') %>>Administração</a></li><% } %>
+            <li><form method="post" action="/sair"><button>Sair</button></form></li>
+          </ul>
+        </details>
+        <a class="btn chalk" href="/painel/novo" <%- here('/painel/novo') %>>Enviar<span class="cut">&nbsp;projeto</span></a>
       <% } else { %>
-        <a href="/entrar" <%- path === '/entrar' ? 'aria-current="page"' : '' %>>Entrar</a>
-        <a class="btn chalk" href="/cadastro">Criar conta</a>
+        <a href="/entrar" <%- here('/entrar') %>>Entrar</a>
+        <a class="btn chalk" href="/cadastro" <%- here('/cadastro') %>>Criar conta</a>
       <% } %>
     </nav>
   </div>
 </header>
-<main id="conteudo">
+<main id="conteudo" tabindex="-1">
 <% if (notice) { %><div class="wrap"><p class="notice ok" role="status"><%= notice %></p></div><% } %>
