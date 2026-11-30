@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12392f">
+<title><%= title === 'HTMLab' ? 'HTMLab: projetos web feitos por alunos' : `${title} · HTMLab` %></title>
+<meta name="description" content="Galeria de sites, jogos e sistemas feitos por alunos. Abra e use cada projeto no navegador.">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 9 4 16l7 7M21 9l7 7-7 7" /></svg>HTMLab</a>
+    <nav aria-label="Principal">
+      <a href="/" <%- path === '/' ? 'aria-current="page"' : '' %>>Projetos</a>
+      <% if (user) { %>
+        <a href="/painel" <%- path === '/painel' ? 'aria-current="page"' : '' %>>Meus projetos</a>
+        <a href="/conta" <%- path === '/conta' ? 'aria-current="page"' : '' %>>Conta</a>
+        <% if (user.role === 'admin') { %><a href="/admin" <%- path === '/admin' ? 'aria-current="page"' : '' %>>Administração</a><% } %>
+        <form method="post" action="/sair"><button class="linkish">Sair</button></form>
+        <a class="btn chalk" href="/painel/novo">Enviar projeto</a>
+      <% } else { %>
+        <a href="/entrar" <%- path === '/entrar' ? 'aria-current="page"' : '' %>>Entrar</a>
+        <a class="btn chalk" href="/cadastro">Criar conta</a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+<main id="conteudo">
+<% if (notice) { %><div class="wrap"><p class="notice ok" role="status"><%= notice %></p></div><% } %>

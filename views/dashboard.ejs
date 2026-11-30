@@ -1,0 +1,21 @@
+<%- include('partials/top') %>
+<section class="wrap page">
+  <div class="show-head"><h1>Meus projetos</h1><% if (projects.length) { %><a class="btn" href="/painel/novo">Enviar projeto</a><% } %></div>
+  <% if (!projects.length) { %>
+    <div class="empty"><h2>Você ainda não enviou nada</h2><p>Compacte a pasta do seu site em ZIP, ou envie a pasta direto. O sistema encontra a página inicial sozinho.</p><a class="btn" href="/painel/novo">Enviar o primeiro projeto</a></div>
+  <% } else { %>
+  <ul class="rows">
+    <% for (const p of projects) { %>
+    <li>
+      <span class="thumb small tone-<%= p.id % 4 %>"><% if (p.custom_cover || p.auto_cover) { %><img src="/capa/<%= p.slug %>?v=<%= p.updated_at %>" alt="" loading="lazy"><% } %></span>
+      <div class="row-main">
+        <a class="work-title" href="/projeto/<%= p.slug %>"><%= p.title %></a>
+        <span class="work-by"><%= p.blocked ? 'Fora do ar pela administração' : p.visibility === 'public' ? 'Na galeria' : 'Só com o link' %>, atualizado em <%= date(p.updated_at) %><% if (p.problems) { %>. <a href="/painel/projetos/<%= p.id %>#leitura"><%= plural(p.problems, 'aviso', 'avisos') %></a><% } %></span>
+      </div>
+      <div class="actions"><a class="btn line" href="/painel/projetos/<%= p.id %>">Editar</a></div>
+    </li>
+    <% } %>
+  </ul>
+  <% } %>
+</section>
+<%- include('partials/bottom') %>

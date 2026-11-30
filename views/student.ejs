@@ -1,0 +1,7 @@
+<%- include('partials/top') %>
+<section class="wrap page">
+  <h1><%= owner.name %></h1>
+  <p class="by"><% if (owner.class_name) { %><%= owner.class_name %>, <% } %><%= plural(projects.length, 'projeto publicado', 'projetos publicados') %></p>
+  <ul class="works"><% for (const p of projects) { %><%- include('partials/card', { p }) %><% } %></ul>
+</section>
+<%- include('partials/bottom') %>

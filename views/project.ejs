@@ -1,0 +1,47 @@
+<%- include('partials/top') %>
+<article class="wrap show">
+  <% if (p.blocked) { %><p class="notice bad">A administração tirou este projeto do ar. Só você e a administração veem esta página.</p><% } %>
+  <header class="show-head">
+    <div>
+      <h1><%= p.title %></h1>
+      <p class="by">Por <strong><%= p.authors %></strong><% if (p.class_name) { %>, <%= p.class_name %><% } %></p>
+    </div>
+    <div class="actions">
+      <% if (own) { %><a class="btn line" href="/painel/projetos/<%= p.id %>">Editar</a><% } %>
+      <% if (!p.blocked) { %><a class="btn" href="<%= siteUrl(p.slug) %>" target="_blank" rel="noopener">Abrir em tela cheia</a><% } %>
+    </div>
+  </header>
+
+  <% if (!p.blocked) { %>
+  <div class="viewer" data-viewer>
+    <div class="viewer-bar">
+      <span class="address"><%= siteUrl(p.slug).replace(/^https?:\/\//, '').replace(/\/$/, '') %></span>
+      <div class="sizes js-only" role="group" aria-label="Tamanho da tela">
+        <button type="button" data-width="" aria-pressed="true">Computador</button>
+        <button type="button" data-width="820" aria-pressed="false">Tablet</button>
+        <button type="button" data-width="390" aria-pressed="false">Celular</button>
+      </div>
+    </div>
+    <div class="stage">
+      <iframe src="<%= siteUrl(p.slug) %>" title="<%= p.title %> funcionando"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock"
+        allow="fullscreen; autoplay; gamepad" loading="lazy"></iframe>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="about">
+    <div>
+      <h2>Sobre o projeto</h2>
+      <p class="prose"><%= p.description || 'Quem fez o projeto ainda não escreveu uma descrição.' %></p>
+      <p><a href="/aluno/<%= p.user_id %>">Outros projetos de <%= p.owner_name %></a></p>
+    </div>
+    <dl class="facts">
+      <div><dt>Feito com</dt><dd><%= report.tech.join(', ') %></dd></div>
+      <% if (report.features.length) { %><div><dt>Recursos</dt><dd><%= report.features.join(', ') %></dd></div><% } %>
+      <div><dt>Tamanho</dt><dd><%= plural(report.stats.pages, 'página', 'páginas') %>, <%= plural(p.file_count, 'arquivo', 'arquivos') %>, <%= size(p.total_bytes) %></dd></div>
+      <div><dt>Publicado</dt><dd><%= date(p.created_at) %></dd></div>
+    </dl>
+  </div>
+</article>
+<%- include('partials/bottom') %>

@@ -1,0 +1,30 @@
+<%- include('partials/top') %>
+<section class="wrap narrow page">
+  <h1>Minha conta</h1>
+  <% if (ok) { %><p class="notice ok" role="status"><%= ok %></p><% } %>
+  <form method="post" action="/conta" class="form">
+    <%- include('partials/field', { name: 'name', label: 'Nome', value: values.name, error: errors.name, attrs: 'required maxlength="80" autocomplete="name"' }) %>
+    <%- include('partials/field', { name: 'class_name', label: 'Turma (opcional)', value: values.class_name, error: null, attrs: 'maxlength="60" list="turmas" autocomplete="off"' }) %>
+    <datalist id="turmas"><% for (const c of classes) { %><option value="<%= c %>"><% } %></datalist>
+    <%- include('partials/field', { name: 'email', label: 'E-mail', type: 'email', value: values.email, error: errors.email, attrs: 'required maxlength="160" autocomplete="email"' }) %>
+    <button class="btn">Salvar dados</button>
+  </form>
+
+  <h2>Trocar senha</h2>
+  <form method="post" action="/conta/senha" class="form">
+    <%- include('partials/field', { name: 'current', label: 'Senha atual', type: 'password', error: errors.current, attrs: 'required autocomplete="current-password"' }) %>
+    <%- include('partials/field', { name: 'password', label: 'Senha nova', type: 'password', error: errors.password, hint: 'Pelo menos 8 caracteres.', attrs: 'required minlength="8" maxlength="200" autocomplete="new-password"' }) %>
+    <button class="btn line">Trocar senha</button>
+  </form>
+
+  <h2>Excluir conta</h2>
+  <details class="danger" <%- errors.remove ? 'open' : '' %>>
+    <summary>Excluir minha conta e todos os meus projetos</summary>
+    <form method="post" action="/conta/excluir" class="form">
+      <p>Isto apaga os arquivos e não pode ser desfeito.</p>
+      <%- include('partials/field', { id: 'f-remove', name: 'current', label: 'Confirme com sua senha', type: 'password', error: errors.remove, attrs: 'required autocomplete="current-password"' }) %>
+      <button class="btn red">Excluir definitivamente</button>
+    </form>
+  </details>
+</section>
+<%- include('partials/bottom') %>

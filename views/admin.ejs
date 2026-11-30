@@ -1,0 +1,33 @@
+<%- include('partials/top') %>
+<section class="wrap page">
+  <h1>Administração</h1>
+  <% if (newPassword) { %><p class="notice ok" role="status">Senha nova de <%= newPassword.name %>: <code><%= newPassword.password %></code>. Anote agora, ela não aparece de novo.</p><% } %>
+  <h2>Projetos (<%= projects.length %>)</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Projeto</th><th>Conta</th><th>Situação</th><th class="num">Tamanho</th><th>Publicado</th><th>Ações</th></tr></thead>
+    <tbody><% for (const p of projects) { %><tr>
+      <td><a href="/projeto/<%= p.slug %>"><%= p.title %></a></td>
+      <td><%= p.owner_name %><% if (p.class_name) { %>, <%= p.class_name %><% } %></td>
+      <td><%= p.blocked ? 'Fora do ar' : p.visibility === 'public' ? 'Na galeria' : 'Só com o link' %></td>
+      <td class="num"><%= size(p.total_bytes) %></td>
+      <td class="nowrap"><%= date(p.created_at) %></td>
+      <td><div class="actions">
+        <form method="post" action="/admin/projetos/<%= p.id %>/bloqueio"><input type="hidden" name="blocked" value="<%= p.blocked ? 0 : 1 %>"><button class="linkish"><%= p.blocked ? 'Pôr no ar' : 'Tirar do ar' %></button></form>
+        <a href="/painel/projetos/<%= p.id %>">Editar</a></div></td>
+    </tr><% } %></tbody>
+  </table></div>
+  <h2>Contas (<%= users.length %>)</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Nome</th><th>E-mail</th><th>Turma</th><th class="num">Projetos</th><th>Permissão</th><th>Ações</th></tr></thead>
+    <tbody><% for (const u of users) { %><tr>
+      <td><%= u.name %></td><td><%= u.email %></td><td><%= u.class_name %></td><td class="num"><%= u.projects %></td>
+      <td><%= u.role === 'admin' ? 'Administração' : 'Aluno' %></td>
+      <td><% if (u.id === user.id) { %>Esta é a sua conta<% } else { %><div class="actions">
+        <form method="post" action="/admin/usuarios/<%= u.id %>/senha" data-confirm="Gerar uma senha nova para <%= u.name %>? A atual deixa de funcionar."><button class="linkish">Nova senha</button></form>
+        <form method="post" action="/admin/usuarios/<%= u.id %>/papel" data-confirm="Mudar a permissão de <%= u.name %>?"><input type="hidden" name="role" value="<%= u.role === 'admin' ? 'student' : 'admin' %>"><button class="linkish"><%= u.role === 'admin' ? 'Tornar aluno' : 'Tornar admin' %></button></form>
+        <details class="inline-danger"><summary>Excluir</summary><form method="post" action="/admin/usuarios/<%= u.id %>/excluir"><button class="btn red small-btn">Excluir conta e projetos</button></form></details>
+      </div><% } %></td>
+    </tr><% } %></tbody>
+  </table></div>
+</section>
+<%- include('partials/bottom') %>

@@ -1,0 +1,58 @@
+<%- include('partials/top') %>
+<% const KIND = { missing: 'arquivo não encontrado', local: 'aponta para o seu computador', server: 'precisa de servidor (PHP ou similar), que não roda aqui' }; %>
+<section class="wrap page">
+  <div class="show-head">
+    <div><h1><%= p.title %></h1>
+    <p class="by"><% if (p.user_id !== user.id) { %>Projeto de <%= p.owner_name %>. <% } %><%= p.blocked ? 'Fora do ar pela administração' : p.visibility === 'public' ? 'Na galeria' : 'Só com o link' %></p></div>
+    <div class="actions"><a class="btn" href="/projeto/<%= p.slug %>">Ver projeto</a></div>
+  </div>
+  <div class="split">
+    <div>
+      <h2>Dados</h2>
+      <form method="post" action="/painel/projetos/<%= p.id %>" enctype="multipart/form-data" class="form" data-send>
+        <%- include('partials/field', { name: 'title', label: 'Título', value: p.title, error: null, attrs: 'required maxlength="120"' }) %>
+        <div class="field"><label for="f-description">Descrição</label><textarea id="f-description" name="description" rows="5" maxlength="1000"><%= p.description %></textarea></div>
+        <%- include('partials/field', { name: 'authors', label: 'Quem fez', value: p.authors, error: null, attrs: 'maxlength="160"' }) %>
+        <div class="field"><label for="f-entry">Página inicial</label>
+          <select id="f-entry" name="entry"><% for (const f of pages) { %><option <%- f === p.entry ? 'selected' : '' %> value="<%= f %>"><%= f %></option><% } %></select></div>
+        <div class="field"><label for="f-cover">Capa</label>
+          <% if (p.custom_cover || p.auto_cover) { %><img class="cover" src="/capa/<%= p.slug %>?v=<%= p.updated_at %>" alt="Capa atual"><% } %>
+          <input id="f-cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif">
+          <p class="hint"><%= p.custom_cover ? 'Capa enviada por você.' : p.auto_cover ? 'Escolhida entre as imagens do projeto. Envie outra se preferir, até 5 MB.' : 'O projeto não tem imagem para usar de capa. Envie uma, até 5 MB.' %></p>
+          <% if (p.custom_cover) { %><label class="check"><input type="checkbox" name="remove_cover" value="1"> Voltar para a capa automática</label><% } %>
+        </div>
+        <%- include('partials/visibility', { value: p.visibility }) %>
+        <p class="notice bad" data-error role="alert" hidden></p>
+        <button class="btn">Salvar alterações</button>
+      </form>
+    </div>
+    <div>
+      <h2 id="leitura">O que o sistema leu</h2>
+      <dl class="facts">
+        <div><dt>Página inicial</dt><dd><%= p.entry %></dd></div>
+        <div><dt>Feito com</dt><dd><%= report.tech.join(', ') %></dd></div>
+        <% if (report.features.length) { %><div><dt>Recursos</dt><dd><%= report.features.join(', ') %></dd></div><% } %>
+        <div><dt>Conteúdo</dt><dd><%= plural(report.stats.pages, 'página', 'páginas') %>, <%= plural(report.stats.images, 'imagem', 'imagens') %>, <%= plural(p.file_count, 'arquivo', 'arquivos') %>, <%= size(p.total_bytes) %></dd></div>
+        <div><dt>Endereço</dt><dd><a href="<%= siteUrl(p.slug) %>" target="_blank" rel="noopener"><%= siteUrl(p.slug) %></a></dd></div>
+      </dl>
+      <% if (report.problems.length) { %>
+        <div class="notice warn"><strong><%= plural(report.problems.length, 'aviso', 'avisos') %></strong>. O projeto está no ar, mas isto pode não funcionar:
+        <ul class="issues"><% for (const x of report.problems) { %><li><code><%= x.ref %></code> em <%= x.from %>: <%= KIND[x.kind] %></li><% } %></ul></div>
+      <% } else { %><p class="notice ok">Todos os links e arquivos internos foram encontrados.</p><% } %>
+      <% if (report.ignored.length) { %><p class="hint">Não guardados, por não serem arquivos de site: <%= report.ignored.join(', ') %></p><% } %>
+
+      <h2>Enviar nova versão</h2>
+      <form method="post" action="/painel/projetos/<%= p.id %>/arquivos" enctype="multipart/form-data" class="form" data-upload>
+        <%- include('partials/upload') %>
+        <p class="hint">Substitui todos os arquivos. O link, o título e a descrição continuam os mesmos.</p>
+        <button class="btn line">Trocar arquivos</button>
+      </form>
+
+      <h2>Excluir</h2>
+      <details class="danger"><summary>Excluir este projeto</summary>
+        <form method="post" action="/painel/projetos/<%= p.id %>/excluir" class="form"><p>Apaga os arquivos e a página. Não pode ser desfeito.</p><button class="btn red">Excluir definitivamente</button></form>
+      </details>
+    </div>
+  </div>
+</section>
+<%- include('partials/bottom') %>

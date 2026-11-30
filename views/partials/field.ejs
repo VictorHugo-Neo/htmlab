@@ -1,0 +1,6 @@
+<% const id = locals.id || `f-${name}`; const msg = locals.error || locals.hint; %>
+<div class="field <%= locals.error ? 'has-error' : '' %>">
+  <label for="<%= id %>"><%= label %></label>
+  <input id="<%= id %>" name="<%= name %>" type="<%= locals.type || 'text' %>" value="<%= locals.value || '' %>" <%- locals.attrs || '' %> <%- msg ? `aria-describedby="${id}-m"` : '' %> <%- locals.error ? 'aria-invalid="true"' : '' %>>
+  <% if (msg) { %><p id="<%= id %>-m" class="<%= locals.error ? 'error' : 'hint' %>"><%= msg %></p><% } %>
+</div>

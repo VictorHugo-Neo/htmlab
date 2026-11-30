@@ -1,0 +1,14 @@
+<%- include('partials/top') %>
+<section class="wrap narrow page">
+  <h1>Enviar projeto</h1>
+  <form method="post" action="/painel/projetos" enctype="multipart/form-data" class="form" data-upload>
+    <%- include('partials/upload') %>
+    <p class="hint">Deixe o título e a descrição em branco para usar os que já estão na sua página.</p>
+    <%- include('partials/field', { name: 'title', label: 'Título (opcional)', error: null, attrs: 'maxlength="120" autocomplete="off"' }) %>
+    <div class="field"><label for="f-description">Descrição (opcional)</label><textarea id="f-description" name="description" rows="3" maxlength="1000"></textarea></div>
+    <%- include('partials/field', { name: 'authors', label: 'Quem fez', value: user.name, error: null, hint: 'Se foi em dupla ou grupo, escreva todos os nomes.', attrs: 'maxlength="160" autocomplete="off"' }) %>
+    <%- include('partials/visibility', { value: 'public' }) %>
+    <button class="btn">Publicar projeto</button>
+  </form>
+</section>
+<%- include('partials/bottom') %>

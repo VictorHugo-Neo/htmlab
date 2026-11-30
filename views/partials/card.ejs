@@ -1,0 +1,10 @@
+<li class="work">
+  <a href="/projeto/<%= p.slug %>">
+    <span class="thumb tone-<%= p.id % 4 %>">
+      <% if (p.custom_cover || p.auto_cover) { %><img src="/capa/<%= p.slug %>?v=<%= p.updated_at %>" alt="" loading="lazy" decoding="async">
+      <% } else { %><span class="thumb-title" aria-hidden="true"><%= p.title %></span><% } %>
+    </span>
+    <span class="work-title"><%= p.title %></span>
+  </a>
+  <span class="work-by"><%= p.authors %><% if (p.class_name) { %>, <%= p.class_name %><% } %></span>
+</li>

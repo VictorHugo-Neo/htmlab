@@ -1,0 +1,39 @@
+<%- include('partials/top') %>
+<% const link = (o) => { const s = new URLSearchParams(); const v = { q, turma, ...o }; for (const k in v) if (v[k]) s.set(k, v[k]); return s.size ? '/?' + s : '/'; }; %>
+<section class="board">
+  <div class="wrap board-in">
+    <h1>Abra e use o que os alunos construíram</h1>
+    <form class="search" action="/" role="search">
+      <label class="sr" for="q">Buscar por projeto ou aluno</label>
+      <input id="q" name="q" type="search" value="<%= q %>" placeholder="Projeto ou aluno">
+      <% if (turma) { %><input type="hidden" name="turma" value="<%= turma %>"><% } %>
+      <button class="btn chalk">Buscar</button>
+    </form>
+    <% if (classes.length) { %>
+    <nav class="classes" aria-label="Filtrar por turma">
+      <a href="<%= link({ turma: '' }) %>" <%- turma ? '' : 'aria-current="true"' %>>Todas as turmas</a>
+      <% for (const c of classes) { %><a href="<%= link({ turma: c }) %>" <%- fold(c) === fold(turma) ? 'aria-current="true"' : '' %>><%= c %></a><% } %>
+    </nav>
+    <% } %>
+  </div>
+</section>
+<section class="wrap">
+  <h2 class="sr">Projetos</h2>
+  <% if (q || turma) { %><p class="count"><%= plural(total, 'projeto encontrado', 'projetos encontrados') %>. <a href="/">Limpar busca</a></p><% } %>
+  <% if (projects.length) { %>
+    <ul class="works"><% for (const p of projects) { %><%- include('partials/card', { p }) %><% } %></ul>
+    <% if (pages > 1) { %>
+    <nav class="pager" aria-label="Páginas">
+      <% if (page > 1) { %><a class="btn line" href="<%= link({ pagina: page - 1 }) %>">Anterior</a><% } %>
+      <span>Página <%= page %> de <%= pages %></span>
+      <% if (page < pages) { %><a class="btn line" href="<%= link({ pagina: page + 1 }) %>">Próxima</a><% } %>
+    </nav>
+    <% } %>
+  <% } else if (q || turma) { %>
+    <div class="empty"><h3>Nada com essa busca</h3><p>Tente só uma parte do nome ou veja todas as turmas.</p></div>
+  <% } else { %>
+    <div class="empty"><h3>O quadro ainda está limpo</h3><p>Nenhum projeto foi publicado. O primeiro pode ser o seu.</p>
+      <a class="btn" href="<%= user ? '/painel/novo' : '/cadastro' %>"><%= user ? 'Enviar projeto' : 'Criar conta e enviar' %></a></div>
+  <% } %>
+</section>
+<%- include('partials/bottom') %>
