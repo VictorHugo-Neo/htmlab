@@ -31,7 +31,8 @@ publicRoutes.get('/projeto/:slug', (req, res, next) => {
   const p = db.prepare('SELECT p.*, u.name AS owner_name, u.class_name FROM projects p JOIN users u ON u.id = p.user_id WHERE p.slug = ?').get(req.params.slug);
   const own = p && req.user && (req.user.id === p.user_id || req.user.role === 'admin');
   if (!p || (p.blocked && !own)) return next();
-  res.render('project', { title: p.title, p, report: JSON.parse(p.report), own });
+  const published = db.prepare("SELECT COUNT(*) n FROM projects WHERE user_id = ? AND visibility = 'public' AND blocked = 0").get(p.user_id).n;
+  res.render('project', { title: p.title, p, report: JSON.parse(p.report), published });
 });
 
 publicRoutes.get('/aluno/:id', (req, res, next) => {

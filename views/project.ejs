@@ -1,47 +1,53 @@
-<%- include('partials/top') %>
-<article class="wrap show">
-  <% if (p.blocked) { %><p class="notice bad">A administração tirou este projeto do ar. Só você e a administração veem esta página.</p><% } %>
-  <header class="show-head">
-    <div>
-      <h1><%= p.title %></h1>
-      <p class="by">Por <strong><%= p.authors %></strong><% if (p.class_name) { %>, <%= p.class_name %><% } %></p>
-    </div>
-    <div class="actions">
-      <% if (own) { %><a class="btn line" href="/painel/projetos/<%= p.id %>">Editar</a><% } %>
-      <% if (!p.blocked) { %><a class="btn" href="<%= siteUrl(p.slug) %>" target="_blank" rel="noopener">Abrir em tela cheia</a><% } %>
-    </div>
-  </header>
-
+<%- include('partials/head') %>
+<body class="preview" data-preview>
+<header class="pv-bar">
+  <a class="pv-btn" href="/" data-exit><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span class="pv-label">Sair do projeto</span></a>
+  <div class="pv-title"><h1><%= p.title %></h1><p>Por <%= p.authors %></p></div>
   <% if (!p.blocked) { %>
-  <div class="viewer" data-viewer>
-    <div class="viewer-bar">
-      <span class="address"><%= siteUrl(p.slug).replace(/^https?:\/\//, '').replace(/\/$/, '') %></span>
-      <div class="sizes js-only" role="group" aria-label="Tamanho da tela">
-        <button type="button" data-width="" aria-pressed="true">Computador</button>
-        <button type="button" data-width="820" aria-pressed="false">Tablet</button>
-        <button type="button" data-width="390" aria-pressed="false">Celular</button>
-      </div>
+  <div class="pv-tools js-only">
+    <div class="pv-devices" role="group" aria-label="Formato da tela">
+      <button class="pv-btn" type="button" data-device="desktop" aria-pressed="true" title="Computador"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg><span class="sr">Computador</span></button>
+      <button class="pv-btn" type="button" data-device="tablet" aria-pressed="false" title="Tablet"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM11 18h2"/></svg><span class="sr">Tablet</span></button>
+      <button class="pv-btn" type="button" data-device="phone" aria-pressed="false" title="Celular"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v20H7zM11 19h2"/></svg><span class="sr">Celular</span></button>
     </div>
-    <div class="stage">
-      <iframe src="<%= siteUrl(p.slug) %>" title="<%= p.title %> funcionando"
-        sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock"
-        allow="fullscreen; autoplay; gamepad" loading="lazy"></iframe>
-    </div>
+    <button class="pv-btn" type="button" data-rotate aria-pressed="false" title="Girar a tela" hidden><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg><span class="sr">Girar a tela</span></button>
+    <button class="pv-btn" type="button" data-focus title="Tela cheia, sem a barra"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span class="sr">Tela cheia, sem a barra</span></button>
   </div>
   <% } %>
-
-  <div class="about">
-    <div>
-      <h2>Sobre o projeto</h2>
+  <details class="pv-info">
+    <summary class="pv-btn" title="Informações"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg><span class="pv-label">Informações</span></summary>
+    <aside class="pv-panel" aria-label="Informações do projeto">
+      <div class="pv-panel-head"><h2>Quem desenvolveu</h2><button class="pv-btn js-only" type="button" data-close title="Fechar"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="sr">Fechar informações</span></button></div>
+      <dl class="facts">
+        <div><dt>Feito por</dt><dd><%= p.authors %></dd></div>
+        <div><dt>Publicado por</dt><dd><%= p.owner_name %></dd></div>
+        <% if (p.class_name) { %><div><dt>Turma</dt><dd><%= p.class_name %></dd></div><% } %>
+        <% if (published) { %><div><dt>Na galeria</dt><dd><a href="/aluno/<%= p.user_id %>"><%= plural(published, 'projeto', 'projetos') %></a></dd></div><% } %>
+      </dl>
+      <h2><%= p.title %></h2>
       <p class="prose"><%= p.description || 'Quem fez o projeto ainda não escreveu uma descrição.' %></p>
-      <p><a href="/aluno/<%= p.user_id %>">Outros projetos de <%= p.owner_name %></a></p>
-    </div>
-    <dl class="facts">
-      <div><dt>Feito com</dt><dd><%= report.tech.join(', ') %></dd></div>
-      <% if (report.features.length) { %><div><dt>Recursos</dt><dd><%= report.features.join(', ') %></dd></div><% } %>
-      <div><dt>Tamanho</dt><dd><%= plural(report.stats.pages, 'página', 'páginas') %>, <%= plural(p.file_count, 'arquivo', 'arquivos') %>, <%= size(p.total_bytes) %></dd></div>
-      <div><dt>Publicado</dt><dd><%= date(p.created_at) %></dd></div>
-    </dl>
+      <dl class="facts">
+        <div><dt>Feito com</dt><dd><%= report.tech.join(', ') %></dd></div>
+        <% if (report.features.length) { %><div><dt>Recursos</dt><dd><%= report.features.join(', ') %></dd></div><% } %>
+        <div><dt>Tamanho</dt><dd><%= plural(report.stats.pages, 'página', 'páginas') %>, <%= plural(p.file_count, 'arquivo', 'arquivos') %>, <%= size(p.total_bytes) %></dd></div>
+        <div><dt>Publicado</dt><dd><%= date(p.created_at) %></dd></div>
+        <div><dt>Atualizado</dt><dd><%= date(p.updated_at) %></dd></div>
+      </dl>
+      <% if (!p.blocked) { %><p class="pv-direct"><a href="<%= siteUrl(p.slug) %>" target="_blank" rel="noopener">Abrir em outra aba</a></p><% } %>
+    </aside>
+  </details>
+</header>
+<main class="pv-stage" data-stage>
+  <% if (p.blocked) { %>
+  <p class="notice bad">A administração tirou este projeto do ar. Só você e a administração veem esta página.</p>
+  <% } else { %>
+  <div class="pv-frame" data-frame>
+    <iframe src="<%= siteUrl(p.slug) %>" title="<%= p.title %> funcionando"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock"
+      allow="fullscreen; autoplay; gamepad"></iframe>
   </div>
-</article>
-<%- include('partials/bottom') %>
+  <% } %>
+</main>
+<button class="pv-back" type="button" data-unfocus hidden>Mostrar barra</button>
+</body>
+</html>

@@ -5,15 +5,76 @@ for (const f of document.querySelectorAll('form[data-confirm]')) {
   f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
 }
 
-/* Tamanhos de tela na página do projeto */
-for (const v of document.querySelectorAll('[data-viewer]')) {
-  const frame = v.querySelector('iframe');
-  v.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-width]');
-    if (!b) return;
-    frame.style.maxWidth = b.dataset.width ? `${b.dataset.width}px` : '';
-    for (const x of v.querySelectorAll('[data-width]')) x.setAttribute('aria-pressed', String(x === b));
-  });
+/* Visualizador de projeto: só muda o jeito de ver, nunca o projeto */
+const preview = document.querySelector('[data-preview]');
+if (preview) {
+  const $ = (s) => preview.querySelector(s);
+  const info = $('.pv-info');
+  const closeInfo = () => { info.open = false; info.querySelector('summary').focus(); };
+  $('[data-close]').addEventListener('click', closeInfo);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && info.open) closeInfo(); });
+
+  // Volta para a lista de onde a pessoa veio. Nada de history.back(): ele voltaria páginas dentro do projeto.
+  try {
+    const from = new URL(document.referrer);
+    if (from.origin === location.origin && !from.pathname.startsWith('/projeto/')) $('[data-exit]').href = from.href;
+  } catch { /* chegou direto pelo link */ }
+
+  const box = $('[data-frame]');
+  if (box) {
+    const frame = box.querySelector('iframe');
+    const stage = $('[data-stage]');
+    const rotate = $('[data-rotate]');
+    const sizes = { tablet: [820, 1180], phone: [390, 844] };
+    let device = innerWidth <= 640 ? 'phone' : innerWidth < 1024 ? 'tablet' : 'desktop';
+    let turned = false;
+
+    const layout = () => {
+      const { clientWidth: sw, clientHeight: sh } = stage;
+      // No próprio celular ou tablet, o formato dele ocupa a tela toda.
+      const fill = device === 'desktop' ? sw >= 1024 : device === 'tablet' ? sw > 640 && sw <= 820 : sw <= 480;
+      let [w, h] = [sw, sh];
+      if (!fill) {
+        [w, h] = sizes[device] ?? [1280, Infinity];
+        if (turned && sizes[device]) [w, h] = [h, w];
+      }
+      const pad = fill || device === 'desktop' ? 0 : Math.min(16, sw * .03);
+      const scale = Math.min(1, (sw - pad * 2) / w);
+      h = Math.min(h, (sh - pad * 2) / scale);
+      box.style.width = `${w * scale}px`;
+      box.style.height = `${h * scale}px`;
+      Object.assign(frame.style, { width: `${w}px`, height: `${h}px`, transform: scale < 1 ? `scale(${scale})` : '' });
+      box.classList.toggle('device', pad > 0);
+      rotate.hidden = fill || device === 'desktop';
+      rotate.setAttribute('aria-pressed', String(turned));
+      for (const b of preview.querySelectorAll('[data-device]')) b.setAttribute('aria-pressed', String(b.dataset.device === device));
+    };
+    for (const b of preview.querySelectorAll('[data-device]')) {
+      b.addEventListener('click', () => { device = b.dataset.device; turned = false; layout(); });
+    }
+    rotate.addEventListener('click', () => { turned = !turned; layout(); });
+    new ResizeObserver(layout).observe(stage);
+
+    const back = $('[data-unfocus]');
+    const focusMode = (on) => {
+      preview.classList.toggle('focus', on);
+      back.hidden = !on;
+      if (on) info.open = false;
+      (on ? back : $('[data-focus]')).focus();
+    };
+    $('[data-focus]').addEventListener('click', () => {
+      focusMode(true);
+      // Sem suporte (iPhone), esconder a barra já basta.
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    });
+    back.addEventListener('click', () => {
+      focusMode(false);
+      if (document.fullscreenElement) document.exitFullscreen();
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && preview.classList.contains('focus')) focusMode(false);
+    });
+  }
 }
 
 /* Envio com progresso */

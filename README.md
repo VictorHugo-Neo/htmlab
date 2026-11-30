@@ -21,7 +21,7 @@ Testes: `npm test`. Configuração: copie `.env.example` para `.env`.
 
 | Quem | Pode |
 |---|---|
-| Visitante | ver, buscar e filtrar por turma; usar cada projeto na página ou em tela cheia |
+| Visitante | ver, buscar e filtrar por turma; usar cada projeto em tela cheia, nos formatos computador, tablet e celular, e ver quem desenvolveu |
 | Aluno | cadastrar-se, editar e excluir a conta; enviar (ZIP ou pasta), editar, trocar a versão e excluir projetos |
 | Administração | tirar projetos do ar, editar ou excluir, gerar senha nova, promover e excluir contas |
 

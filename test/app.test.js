@@ -145,6 +145,30 @@ test('zip slip é recusado', async () => {
   assert.equal(r.status, 422);
 });
 
+test('visualizador: tela cheia, só leitura até para quem é dono', async () => {
+  const a = await signup('Caio');
+  const id = idOf(await upload(a.cookie, { 'index.html': '<title>Vitrine</title>' }, { visibility: 'unlisted' }));
+  for (const cookie of [undefined, a.cookie]) {
+    const { text } = await call('GET', '/projeto/vitrine', { cookie });
+    assert.match(text, /Sair do projeto/);
+    assert.match(text, /Publicado por<\/dt><dd>Caio/);
+    assert.doesNotMatch(text, /<form|\/painel\//);
+    assert.doesNotMatch(text, /@x\.com/); // e-mail nunca aparece
+    assert.doesNotMatch(text, /href="\/aluno\//); // sem projeto na galeria, não há página do aluno
+  }
+  await call('POST', `/painel/projetos/${id}`, { cookie: a.cookie, ...multipart({ title: 'Vitrine', visibility: 'public' }) });
+  assert.match((await call('GET', '/projeto/vitrine')).text, /href="\/aluno\//);
+});
+
+test('CSS e JS têm versão no endereço', async () => {
+  const { text } = await call('GET', '/');
+  for (const f of ['style.css', 'app.js']) {
+    const url = text.match(new RegExp(`/static/${f}\\?v=[a-z0-9]+`))?.[0];
+    assert.ok(url, f);
+    assert.equal((await call('GET', url)).status, 200);
+  }
+});
+
 test('um aluno não mexe no projeto do outro', async () => {
   const a = await signup('Ana'); const b = await signup('Bia');
   const id = idOf(await upload(a.cookie, { 'index.html': '<title>Da Ana</title>' }));

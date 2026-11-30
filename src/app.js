@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -35,6 +36,8 @@ export function createApp() {
   app.use('/static', express.static(path.join(here, '../public'), { maxAge: '1h' }));
 
   Object.assign(app.locals, {
+    // O endereço muda quando o arquivo muda, para ninguém ver página nova com estilo antigo do cache.
+    asset: (f) => `/static/${f}?v=${Math.round(fs.statSync(path.join(here, '../public', f)).mtimeMs).toString(36)}`,
     siteUrl: config.sites.url,
     date: (t) => new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Sao_Paulo' }),
     size: (b) => (b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`),
