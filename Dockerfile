@@ -2,7 +2,8 @@ FROM node:22-slim
 WORKDIR /app
 ENV NODE_ENV=production DATA_DIR=/data
 COPY package*.json ./
-RUN npm ci --omit=dev
+# better-sqlite3 já traz o binário pronto; sem isto o npm tenta recompilar e a imagem slim não tem Python.
+RUN npm ci --omit=dev --ignore-scripts
 COPY src ./src
 COPY views ./views
 COPY public ./public
