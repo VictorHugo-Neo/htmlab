@@ -1,5 +1,8 @@
 import path from 'node:path';
 
+// O .env é opcional. Não usamos --env-file-if-exists: com --watch, o Node 22 cai se o arquivo não existir.
+try { process.loadEnvFile(); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+
 const env = (k, d) => (process.env[k] === undefined || process.env[k] === '' ? d : process.env[k]);
 const num = (k, d) => {
   const n = Number(env(k, d));
