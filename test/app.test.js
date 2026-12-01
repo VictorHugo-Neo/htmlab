@@ -13,6 +13,7 @@ const { db } = await import('../src/db.js');
 const { parseSitesUrl } = await import('../src/config.js');
 const { cleanPath, decodeName } = await import('../src/ingest.js');
 const { slugify } = await import('../src/projects.js');
+const { holdPaint } = await import('../src/sites.js');
 const { pickEntry, resolveRef } = await import('../src/analyze.js');
 
 let server;
@@ -184,6 +185,34 @@ test('CSS e JS têm versão no endereço', async () => {
     assert.ok(url, f);
     assert.equal((await call('GET', url)).status, 200);
   }
+});
+
+test('site de aluno: CSS e imagem saem do cache; HTML, JS e erro sempre revalidam', async () => {
+  const { cookie } = await signup();
+  const r = await upload(cookie, { 'index.html': '<title>Cache</title>', 'a.css': 'a{}', 'a.js': '1', 'a.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>' });
+  assert.equal(r.status, 200, r.text);
+  const { slug } = project(idOf(r));
+  const get = async (u) => (await site(slug, u)).headers;
+  for (const u of ['/a.css', '/a.svg', '/a.css?v=2']) assert.match((await get(u))['cache-control'], /stale-while-revalidate/, u);
+  for (const u of ['/', '/index.html', '/a.js', '/sumiu.css']) assert.equal((await get(u))['cache-control'], 'no-cache', u);
+});
+
+test('site de aluno: a página espera o CSS antes de aparecer', async () => {
+  const S = '<script>0</script>';
+  const L = '<link rel="stylesheet" href="a.css">';
+  assert.equal(holdPaint(`<head>${L}</head><body>x`), `<head>${L}${S}</head><body>x`);
+  assert.equal(holdPaint(`${L}<BODY class=a>x`), `${L}${S}<BODY class=a>x`, 'sem <head>');
+  assert.equal(holdPaint(`<head><!-- </head> -->${L}<script>"</head>"</script></head>`), `<head><!-- </head> -->${L}<script>"</head>"</script>${S}</head>`);
+  for (const h of ['<head><link rel="icon" href="a"></head><body>', '<p>oi', `<head></head><body>${L}`]) assert.equal(holdPaint(h), h);
+  const { cookie } = await signup();
+  const html = `\ufeff<head><title>Açaí</title>${L}</head><body>Pão ☕`;
+  const r = await upload(cookie, { 'index.html': html, 'a.css': 'a{}' });
+  const { slug } = project(idOf(r));
+  const p = await site(slug);
+  assert.equal(p.text, html.replace('</head>', `${S}</head>`));
+  assert.equal(p.headers['content-type'], 'text/html; charset=utf-8');
+  const again = await new Promise((ok) => http.get({ port: server.address().port, path: '/', headers: { host: `${slug}.sites.test`, 'if-none-match': p.headers.etag } }, (x) => { x.resume(); ok(x); }));
+  assert.equal(again.statusCode, 304);
 });
 
 test('um aluno não mexe no projeto do outro', async () => {

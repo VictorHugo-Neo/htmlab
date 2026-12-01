@@ -1,5 +1,7 @@
 // Entrega os sites dos alunos, sempre em origem separada da plataforma.
+import fs from 'node:fs/promises';
 import path from 'node:path';
+import { Parser } from 'htmlparser2';
 import { config } from './config.js';
 import { db, siteDir } from './db.js';
 
@@ -19,6 +21,27 @@ function load(slug) {
     cache.set(slug, c);
   }
   return { ...c, entry: p.entry };
+}
+
+// Revalidar o CSS antes de usar deixava a página aparecer sem estilo a cada navegação (visto no Firefox).
+// Aqui o navegador usa a cópia que tem e atualiza em segundo plano: versão nova aparece no carregamento seguinte.
+const ASSET = /\.(css|woff2?|ttf|otf|png|jpe?g|gif|webp|avif|svg|ico)$/i;
+const ASSET_CACHE = 'public, max-age=10, stale-while-revalidate=604800';
+
+/**
+ * O Firefox pode pintar o <body> antes de o CSS chegar, e a página pisca sem estilo.
+ * Um script em linha depois do CSS faz o navegador esperar por ele antes de ler o <body>.
+ * Recebe e devolve latin1 (um byte por caractere), para não mexer na codificação do arquivo.
+ */
+export function holdPaint(html) {
+  let css = false; let at = -1;
+  const parser = new Parser({
+    onopentagname(name) { if (name === 'body' && at < 0) at = parser.startIndex; },
+    onopentag(name, attrs) { if (name === 'link' && at < 0 && /(^|\s)stylesheet(\s|$)/i.test(attrs.rel || '')) css = true; },
+    onclosetag(name, implied) { if (name === 'head' && !implied && at < 0) at = parser.startIndex; },
+  });
+  parser.end(html.slice(0, 65536));
+  return css && at >= 0 ? `${html.slice(0, at)}<script>0</script>${html.slice(at)}` : html;
 }
 
 const encodePath = (p) => p.split('/').map(encodeURIComponent).join('/');
@@ -62,9 +85,16 @@ export function sitesHandler(req, res, next) {
     return notFound(res, 'Esta página não existe no projeto');
   }
   const headers = {};
+  if (ASSET.test(file)) headers['Cache-Control'] = ASSET_CACHE;
   if (site.legacy.has(file)) {
     const type = { html: 'text/html', htm: 'text/html', css: 'text/css' }[path.extname(file).slice(1).toLowerCase()] || 'text/javascript';
     headers['Content-Type'] = `${type}; charset=windows-1252`;
+  }
+  if (/\.html?$/i.test(file)) {
+    return fs.readFile(path.join(site.dir, file), 'latin1').then(
+      (html) => res.set({ 'Content-Type': 'text/html; charset=utf-8', ...headers }).send(Buffer.from(holdPaint(html), 'latin1')),
+      () => notFound(res, 'Esta página não existe no projeto'),
+    ).catch(next);
   }
   res.sendFile(file, { root: site.dir, cacheControl: false, headers }, (err) => {
     if (err && !res.headersSent) notFound(res, 'Esta página não existe no projeto');
