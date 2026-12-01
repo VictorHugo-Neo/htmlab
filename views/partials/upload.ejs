@@ -1,11 +1,25 @@
+<details class="help">
+  <summary><%- include('icon', { icon: 'info' }) %>Como preparar meu projeto?</summary>
+  <div>
+    <p>Deixe tudo dentro de uma pasta só: as páginas, as imagens, o CSS e o JavaScript. A página inicial deve se chamar <strong>index.html</strong>.</p>
+    <p><strong>No computador:</strong> use o botão <strong>Escolher pasta</strong>. Se o navegador perguntar se você quer enviar os arquivos, confirme.</p>
+    <p><strong>Se preferir um ZIP:</strong> clique na pasta com o botão direito do mouse.</p>
+    <ul>
+      <li>Windows 11: <strong>Compactar para</strong>, depois <strong>Arquivo ZIP</strong>.</li>
+      <li>Windows 10: <strong>Enviar para</strong>, depois <strong>Pasta compactada</strong>.</li>
+      <li>Chromebook: <strong>Compactar seleção</strong>.</li>
+      <li>Mac: <strong>Comprimir</strong>.</li>
+    </ul>
+  </div>
+</details>
 <div class="drop" data-drop>
-  <svg class="drop-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 14v24h36V18H24l-5-6H6zM24 34V23m-5 5 5-5 5 5" /></svg>
-  <p class="drop-main" data-drop-label>Arraste o ZIP ou a pasta do projeto para cá</p>
-  <p class="hint">Até <%= maxUploadMb %> MB. Precisa ter pelo menos uma página .html.</p>
+  <svg class="drop-icon" viewBox="0 0 48 48" aria-hidden="true"><path data-idle d="M6 14v24h36V18H24l-5-6H6zM24 34V23m-5 5 5-5 5 5" /><path data-done d="M24 5a19 19 0 1 0 0 38 19 19 0 0 0 0-38zM15 24.5l6.5 6.5L33.5 18" /></svg>
+  <p class="drop-main" data-drop-label>Escolha a pasta do seu projeto</p>
+  <p class="hint" data-drop-hint>Ou arraste a pasta ou o ZIP para dentro deste quadro. Até <%= maxUploadMb %> MB.</p>
+  <p class="error" data-pick-error role="alert" hidden><%- include('icon', { icon: 'alert' }) %><span></span></p>
   <div class="drop-actions">
-    <label class="btn line">Escolher ZIP<input class="sr" type="file" name="zip" accept=".zip,application/zip"></label>
-    <label class="btn line js-only">Escolher pasta<input class="sr" type="file" data-folder webkitdirectory multiple></label>
+    <label class="btn line js-only" data-folder-label><%- include('icon', { icon: 'folder' }) %><span>Escolher pasta</span><input class="sr" type="file" data-folder webkitdirectory multiple></label>
+    <label class="btn line"><%- include('icon', { icon: 'file' }) %><span>Escolher ZIP ou arquivo HTML</span><input class="sr" type="file" name="zip" accept=".zip,application/zip" data-max="<%= maxUploadMb %>"></label>
+    <button class="btn line js-only" type="button" data-clear hidden><%- include('icon', { icon: 'close' }) %>Tirar e escolher outro</button>
   </div>
 </div>
-<div class="progress" data-progress hidden><progress max="100" value="0" aria-label="Progresso do envio"></progress><span data-progress-text role="status"></span></div>
-<p class="notice bad" data-error role="alert" hidden></p>

@@ -8,7 +8,7 @@ const listen = (port) => {
   const s = app.listen(port, (err) => {
     if (err) { console.error(`Não consegui abrir a porta ${port}: ${err.message}`); process.exit(1); }
   });
-  s.requestTimeout = 15 * 60 * 1000; // internet lenta de escola
+  s.requestTimeout = 15 * 60 * 1000;
   return s;
 };
 const servers = [listen(config.port)];

@@ -1,23 +1,24 @@
 <%- include('partials/head') %>
-<body class="preview" data-preview>
+<body class="preview" data-preview <%- include('partials/guide', { guide: 'projeto' }) %>>
 <header class="pv-bar">
-  <a class="pv-btn" href="/" data-exit><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span class="pv-label">Sair do projeto</span></a>
+  <a class="pv-btn" href="/" data-exit><%- include('partials/icon', { icon: 'back' }) %><span class="pv-label keep">Sair<span class="pv-long"> do projeto</span></span></a>
   <div class="pv-title"><h1><%= p.title %></h1><p>Por <%= p.authors %></p></div>
   <% if (!p.blocked) { %>
   <div class="pv-tools js-only">
-    <div class="pv-devices" role="group" aria-label="Formato da tela">
-      <button class="pv-btn" type="button" data-device="desktop" aria-pressed="true" title="Computador"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg><span class="sr">Computador</span></button>
-      <button class="pv-btn" type="button" data-device="tablet" aria-pressed="false" title="Tablet"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM11 18h2"/></svg><span class="sr">Tablet</span></button>
-      <button class="pv-btn" type="button" data-device="phone" aria-pressed="false" title="Celular"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v20H7zM11 19h2"/></svg><span class="sr">Celular</span></button>
+    <div class="pv-devices" role="group" aria-label="Ver como aparece em outro aparelho">
+      <button class="pv-btn" type="button" data-device="desktop" aria-pressed="true"><%- include('partials/icon', { icon: 'desktop' }) %><span class="pv-label">Computador</span></button>
+      <button class="pv-btn" type="button" data-device="tablet" aria-pressed="false"><%- include('partials/icon', { icon: 'tablet' }) %><span class="pv-label">Tablet</span></button>
+      <button class="pv-btn" type="button" data-device="phone" aria-pressed="false"><%- include('partials/icon', { icon: 'phone' }) %><span class="pv-label">Celular</span></button>
     </div>
-    <button class="pv-btn" type="button" data-rotate aria-pressed="false" title="Girar a tela" hidden><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg><span class="sr">Girar a tela</span></button>
-    <button class="pv-btn" type="button" data-focus title="Tela cheia, sem a barra"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span class="sr">Tela cheia, sem a barra</span></button>
+    <button class="pv-btn" type="button" data-rotate aria-pressed="false" hidden><%- include('partials/icon', { icon: 'rotate' }) %><span class="pv-label">Girar</span></button>
+    <button class="pv-btn" type="button" data-focus><%- include('partials/icon', { icon: 'full' }) %><span class="pv-label">Tela cheia</span></button>
   </div>
   <% } %>
+  <button class="pv-btn pv-help js-only" type="button" data-help><%- include('partials/icon', { icon: 'help' }) %><span class="pv-label keep">Ajuda</span></button>
   <details class="pv-info">
-    <summary class="pv-btn" title="Informações"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg><span class="pv-label">Informações</span></summary>
+    <summary class="pv-btn"><%- include('partials/icon', { icon: 'info' }) %><span class="pv-label keep">Sobre<span class="pv-long"> o projeto</span></span></summary>
     <aside class="pv-panel" aria-label="Informações do projeto">
-      <div class="pv-panel-head"><h2>Quem desenvolveu</h2><button class="pv-btn js-only" type="button" data-close title="Fechar"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="sr">Fechar informações</span></button></div>
+      <div class="pv-panel-head"><h2>Quem desenvolveu</h2><button class="pv-btn js-only" type="button" data-close><%- include('partials/icon', { icon: 'close' }) %><span>Fechar</span></button></div>
       <dl class="facts">
         <div><dt>Feito por</dt><dd><%= p.authors %></dd></div>
         <div><dt>Publicado por</dt><dd><%= p.owner_name %></dd></div>
@@ -33,21 +34,22 @@
         <div><dt>Publicado</dt><dd><%= date(p.created_at) %></dd></div>
         <div><dt>Atualizado</dt><dd><%= date(p.updated_at) %></dd></div>
       </dl>
-      <% if (!p.blocked) { %><p class="pv-direct"><a href="<%= siteUrl(p.slug) %>" target="_blank" rel="noopener">Abrir em outra aba</a></p><% } %>
+      <% if (!p.blocked) { %><%- include('partials/share', { p }) %><p class="pv-direct"><a href="<%= siteUrl(p.slug) %>" target="_blank" rel="noopener" class="btn line">Abrir só o site<span class="sr"> em outra aba</span></a></p><% } %>
     </aside>
   </details>
 </header>
 <main class="pv-stage" data-stage>
   <% if (p.blocked) { %>
-  <p class="notice bad">A administração tirou este projeto do ar. Só você e a administração veem esta página.</p>
+  <p class="notice bad">A administração tirou este projeto do ar. Só quem publicou e a administração veem esta página. Para saber o motivo, fale com o professor.</p>
   <% } else { %>
   <div class="pv-frame" data-frame>
+    <p class="pv-loading js-only" data-loading role="status">Abrindo o projeto…</p>
     <iframe src="<%= siteUrl(p.slug) %>" title="<%= p.title %> funcionando"
       sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock"
       allow="fullscreen; autoplay; gamepad"></iframe>
   </div>
   <% } %>
 </main>
-<button class="pv-back" type="button" data-unfocus hidden>Mostrar barra</button>
+<button class="pv-back" type="button" data-unfocus hidden><%- include('partials/icon', { icon: 'close' }) %>Sair da tela cheia</button>
 </body>
 </html>

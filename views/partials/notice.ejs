@@ -1,0 +1,3 @@
+<div class="notice <%= kind %>" <%- locals.flash ? 'data-flash tabindex="-1"' : '' %> role="<%= kind === 'bad' ? 'alert' : 'status' %>">
+  <%- include('icon', { icon: kind === 'ok' ? 'check' : kind === 'info' ? 'info' : 'alert' }) %><div><%= message %></div>
+</div>

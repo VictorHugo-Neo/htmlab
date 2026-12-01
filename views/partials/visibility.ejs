@@ -1,5 +1,5 @@
 <fieldset class="choice">
-  <legend>Quem pode encontrar</legend>
-  <label><input type="radio" name="visibility" value="public" <%- value === 'public' ? 'checked' : '' %>> Todo mundo, na galeria</label>
-  <label><input type="radio" name="visibility" value="unlisted" <%- value === 'unlisted' ? 'checked' : '' %>> Só quem tiver o link</label>
+  <legend>Quem pode ver este projeto?</legend>
+  <label class="option"><input type="radio" name="visibility" value="public" <%- value === 'public' ? 'checked' : '' %>><span><strong>Todo mundo</strong><span class="hint">Aparece na página inicial da HTMLab.</span></span></label>
+  <label class="option"><input type="radio" name="visibility" value="unlisted" <%- value === 'unlisted' ? 'checked' : '' %>><span><strong>Só quem tiver o link</strong><span class="hint">Não aparece na página inicial. Você envia o link para quem quiser.</span></span></label>
 </fieldset>

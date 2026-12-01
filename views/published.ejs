@@ -1,0 +1,16 @@
+<%- include('partials/top', { guide: 'publicado' }) %>
+<section class="wrap narrow page done">
+  <svg class="done-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4a20 20 0 1 0 0 40 20 20 0 0 0 0-40zM14.5 24.5l6.5 6.5 13-14"/></svg>
+  <h1 data-flash tabindex="-1">Seu projeto está no ar!</h1>
+  <p class="lead">“<%= p.title %>” foi publicado. <% if (p.visibility === 'public') { %>Ele já aparece na página inicial, e qualquer pessoa pode abrir.<% } else { %>Ele não aparece na página inicial. Só abre quem tiver o link.<% } %></p>
+  <p><a class="btn big" href="/projeto/<%= p.slug %>"><%- include('partials/icon', { icon: 'eye' }) %>Ver meu projeto</a></p>
+  <%- include('partials/share', { p }) %>
+  <% if (problems) { %><div class="notice warn" role="status"><%- include('partials/icon', { icon: 'alert' }) %><div>O projeto funciona, mas encontramos <%= plural(problems, 'coisa para revisar', 'coisas para revisar') %>. <a href="/painel/projetos/<%= p.id %>#leitura">Ver o que revisar</a></div></div><% } %>
+  <h2>E agora?</h2>
+  <div class="actions">
+    <a class="btn line" href="/painel/projetos/<%= p.id %>"><%- include('partials/icon', { icon: 'edit' }) %>Mudar título, capa ou descrição</a>
+    <a class="btn line" href="/painel"><%- include('partials/icon', { icon: 'folder' }) %>Ir para Meus projetos</a>
+    <a class="btn line" href="/painel/novo"><%- include('partials/icon', { icon: 'upload' }) %>Enviar outro projeto</a>
+  </div>
+</section>
+<%- include('partials/bottom') %>

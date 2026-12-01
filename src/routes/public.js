@@ -5,10 +5,12 @@ import { CARD, galleryClasses, listGallery, readFilters } from '../gallery.js';
 
 export const publicRoutes = Router();
 
+const OK = { saiu: 'Você saiu da sua conta.', conta: 'Sua conta e seus projetos foram excluídos.' };
 publicRoutes.get('/', (req, res) => {
   const filters = readFilters(req.query);
   const title = filters.q ? `Busca por ${filters.q}` : filters.turma ? `Projetos de ${filters.turma}` : 'HTMLab';
-  res.render('home', { title, ...filters, ...listGallery(filters), classes: galleryClasses(), fold });
+  const notice = Object.hasOwn(OK, req.query.ok ?? '') ? OK[req.query.ok] : null;
+  res.render('home', { title, notice, ...filters, ...listGallery(filters), classes: galleryClasses(), fold });
 });
 
 publicRoutes.get('/projeto/:slug', (req, res, next) => {
@@ -23,7 +25,6 @@ publicRoutes.get('/aluno/:id', (req, res, next) => {
   const owner = db.prepare('SELECT id, name, class_name FROM users WHERE id = ?').get(req.params.id);
   const projects = owner ? db.prepare(`SELECT ${CARD} FROM projects p JOIN users u ON u.id = p.user_id
     WHERE p.user_id = ? AND p.visibility = 'public' AND p.blocked = 0 ORDER BY p.created_at DESC`).all(owner.id) : [];
-  // Só existe página pública de quem publicou algo.
   if (!projects.length) return next();
   res.render('student', { title: owner.name, owner, projects });
 });

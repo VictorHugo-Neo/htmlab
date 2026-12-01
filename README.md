@@ -28,6 +28,12 @@ Testes: `npm test`. Configuração: copie `.env.example` para `.env`.
 Ao receber um projeto, o sistema acha a página inicial, lê título, descrição e tecnologias, escolhe uma capa
 e avisa sobre arquivos que faltam. PHP, Python e outros códigos de servidor não são executados nem guardados.
 
+## Acessibilidade
+
+- Toda ação termina com um aviso claro. Excluir, tirar do ar e trocar senha ou permissão pedem confirmação antes.
+- Guia em cada tela: abre sozinho na primeira visita e pode ser revisto no botão **Ajuda**. Fica guardado na conta (visitantes: no navegador). Os textos estão em `public/guide.js`.
+- Botões com texto, erros ao lado do campo com o que fazer, uso completo por teclado e leitor de tela.
+
 ## Segurança: por que há dois endereços
 
 O JavaScript dos alunos roda de verdade. Por isso cada projeto fica em **origem separada** da plataforma

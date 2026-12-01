@@ -13,7 +13,6 @@ export async function hashPassword(pw) {
   return `${salt.toString('hex')}:${(await scrypt(pw, salt, 64)).toString('hex')}`;
 }
 const DUMMY = `${'00'.repeat(16)}:${'00'.repeat(64)}`;
-/** Gasta o mesmo tempo com ou sem conta, para não revelar quais e-mails existem. */
 export async function checkPassword(pw, stored) {
   const [salt, hash] = (stored || DUMMY).split(':');
   const got = await scrypt(pw, Buffer.from(salt, 'hex'), 64);
@@ -47,19 +46,20 @@ export function loadUser(req, res, next) {
   next();
 }
 
+export const NOT_FOUND = 'Este endereço não existe. O projeto pode ter sido excluído, ou o link pode estar incompleto.';
+
 export function requireUser(req, res, next) {
   if (req.user) return next();
   if (req.method === 'GET') return res.redirect('/entrar?voltar=' + encodeURIComponent(req.originalUrl));
   req.resume();
-  fail(req, res, 401, 'Sua sessão terminou. Entre de novo para continuar.');
+  fail(req, res, 401, 'Você ficou muito tempo sem usar e saiu da conta. Entre de novo para continuar.');
 }
 export function requireAdmin(req, res, next) {
   if (req.user?.role === 'admin') return next();
   req.resume();
-  res.status(404).render('error', { title: 'Página não encontrada', message: 'Esse endereço não existe na plataforma.' });
+  res.status(404).render('error', { title: 'Página não encontrada', message: NOT_FOUND });
 }
 
-/** Barra POST vindo de outra origem, inclusive dos sites dos alunos. */
 export function sameOrigin(req, res, next) {
   if (req.method === 'GET' || req.method === 'HEAD') return next();
   const { origin } = req.headers;
@@ -70,15 +70,14 @@ export function sameOrigin(req, res, next) {
 
 const wantsJson = (req) => (req.headers.accept || '').includes('application/json');
 export function fail(req, res, status, message) {
-  if (wantsJson(req)) return res.status(status).json({ error: message });
-  res.status(status).render('error', { title: 'Não deu certo', message });
+  if (wantsJson(req)) return res.status(status).json({ error: message, login: status === 401 });
+  res.status(status).render('error', { title: 'Não deu certo', message, login: status === 401 });
 }
 export function done(req, res, url) {
   if (wantsJson(req)) return res.json({ redirect: url });
   res.redirect(303, url);
 }
 
-/** Limite simples em memória (um processo só). */
 export function rateLimit(max, windowMs) {
   const hits = new Map();
   return (key) => {

@@ -1,0 +1,15 @@
+<%- include('partials/top', { guide: 'confirmar' }) %>
+<section class="wrap narrow page">
+  <h1><%= title %></h1>
+  <p class="lead">O que vai acontecer:</p>
+  <ul class="effects"><% for (const e of effects) { %><li><%= e %></li><% } %></ul>
+  <form method="post" action="<%= action %>" class="form" data-check data-busy="Aguarde…">
+    <% for (const k in fields) { %><input type="hidden" name="<%= k %>" value="<%= fields[k] %>"><% } %>
+    <% if (locals.askPassword) { %><%- include('partials/field', { name: 'current', label: 'Digite sua senha para confirmar', type: 'password', error: locals.error, attrs: 'required autocomplete="current-password"' }) %><% } %>
+    <div class="actions choices">
+      <a class="btn line" href="<%= back %>"><%- include('partials/icon', { icon: 'back' }) %><%= no %></a>
+      <button class="btn <%= danger ? 'red' : '' %>"><%- include('partials/icon', { icon: danger ? 'alert' : 'check' }) %><%= yes %></button>
+    </div>
+  </form>
+</section>
+<%- include('partials/bottom') %>

@@ -1,18 +1,26 @@
-<%- include('partials/top') %>
+<%- include('partials/top', { guide: projects.length ? 'painel' : 'painel-vazio' }) %>
 <section class="wrap page">
-  <div class="show-head"><h1>Meus projetos</h1><% if (projects.length) { %><a class="btn" href="/painel/novo">Enviar projeto</a><% } %></div>
+  <div class="show-head"><div><h1>Meus projetos</h1><% if (projects.length) { %><p class="by">Você enviou <%= plural(projects.length, 'projeto', 'projetos') %>. O limite é <%= max %>.</p><% } %></div>
+    <% if (projects.length && projects.length < max) { %><a class="btn" href="/painel/novo"><%- include('partials/icon', { icon: 'upload' }) %>Enviar outro projeto</a><% } %></div>
   <% if (!projects.length) { %>
-    <div class="empty"><h2>Você ainda não enviou nada</h2><p>Compacte a pasta do seu site em ZIP, ou envie a pasta direto. O sistema encontra a página inicial sozinho.</p><a class="btn" href="/painel/novo">Enviar o primeiro projeto</a></div>
+    <div class="empty"><h2>Você ainda não enviou nenhum projeto</h2><p>Separe a pasta do seu site e clique no botão. O envio tem 3 passos, e você pode mudar tudo depois.</p><a class="btn big" href="/painel/novo"><%- include('partials/icon', { icon: 'upload' }) %>Enviar meu primeiro projeto</a></div>
   <% } else { %>
   <ul class="rows">
     <% for (const p of projects) { %>
     <li>
       <span class="thumb small tone-<%= p.id % 4 %>"><% if (p.custom_cover || p.auto_cover) { %><img src="/capa/<%= p.slug %>?v=<%= p.updated_at %>" alt="" loading="lazy"><% } %></span>
       <div class="row-main">
-        <a class="work-title" href="/projeto/<%= p.slug %>"><%= p.title %></a>
-        <span class="work-by"><%= p.blocked ? 'Fora do ar pela administração' : p.visibility === 'public' ? 'Na galeria' : 'Só com o link' %>, atualizado em <%= date(p.updated_at) %><% if (p.problems) { %>. <a href="/painel/projetos/<%= p.id %>#leitura"><%= plural(p.problems, 'aviso', 'avisos') %></a><% } %></span>
+        <h2 class="work-title"><%= p.title %></h2>
+        <%- include('partials/status', { p }) %>
+        <span class="work-by">Atualizado em <%= date(p.updated_at) %></span>
+        <% if (p.blocked) { %><span class="work-by">A administração tirou este projeto do ar. Fale com o professor.</span><% } %>
+        <% if (p.problems) { %><a href="/painel/projetos/<%= p.id %>#leitura"><%= plural(p.problems, 'coisa para revisar', 'coisas para revisar') %><span class="sr"> em <%= p.title %></span></a><% } %>
       </div>
-      <div class="actions"><a class="btn line" href="/painel/projetos/<%= p.id %>">Editar</a></div>
+      <div class="actions">
+        <a class="btn line" href="/projeto/<%= p.slug %>"><%- include('partials/icon', { icon: 'eye' }) %>Ver<span class="sr"> <%= p.title %></span></a>
+        <a class="btn line" href="/painel/projetos/<%= p.id %>"><%- include('partials/icon', { icon: 'edit' }) %>Editar<span class="sr"> <%= p.title %></span></a>
+        <a class="btn line danger" href="/painel/projetos/<%= p.id %>/excluir"><%- include('partials/icon', { icon: 'trash' }) %>Excluir<span class="sr"> <%= p.title %></span></a>
+      </div>
     </li>
     <% } %>
   </ul>

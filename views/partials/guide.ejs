@@ -1,0 +1,1 @@
+<% if (guide) { %>data-guide="<%= guide %>"<% if (user) { %> data-guide-user="<%= user.id %>"<% if (user.guides.split(',').includes(guide)) { %> data-guide-seen<% } %><% } %><% } %>

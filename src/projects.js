@@ -10,7 +10,6 @@ const RESERVED = new Set(['www', 'app', 'api', 'admin', 'mail', 'smtp', 'ftp', '
 export const clip = (s, n) => String(s ?? '').replace(/[\x00-\x08\x0b-\x1f]/g, '').trim().slice(0, n);
 
 export function slugify(s) {
-  // "Nome do site — Frase longa" vira só o nome
   const name = s.split(/\s+[—–|·-]\s+/)[0];
   const words = name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().match(/[a-z0-9]+/g) || ['projeto'];
   let out = words[0].slice(0, 40);
@@ -35,7 +34,6 @@ async function moveDir(from, to) {
 }
 
 const busy = new Set();
-/** Um envio por pessoa de cada vez. */
 export async function exclusive(userId, fn) {
   if (busy.has(userId)) throw new UserError('Já há um envio seu em andamento. Espere ele terminar.');
   busy.add(userId);

@@ -1,6 +1,10 @@
-<% const id = locals.id || `f-${name}`; const msg = locals.error || locals.hint; %>
+<% const id = locals.id || `f-${name}`; const kind = locals.type || 'text'; %>
 <div class="field <%= locals.error ? 'has-error' : '' %>">
   <label for="<%= id %>"><%= label %></label>
-  <input id="<%= id %>" name="<%= name %>" type="<%= locals.type || 'text' %>" value="<%= locals.value || '' %>" <%- locals.attrs || '' %> <%- msg ? `aria-describedby="${id}-m"` : '' %> <%- locals.error ? 'aria-invalid="true"' : '' %>>
-  <% if (msg) { %><p id="<%= id %>-m" class="<%= locals.error ? 'error' : 'hint' %>"><%= msg %></p><% } %>
+  <% if (locals.hint) { %><p id="<%= id %>-h" class="hint"><%= hint %></p><% } %>
+  <div class="control">
+    <input id="<%= id %>" name="<%= name %>" type="<%= kind %>" value="<%= locals.value || '' %>" <%- locals.attrs || '' %> aria-describedby="<%= locals.hint ? `${id}-h ` : '' %><%= id %>-e" <%- locals.error ? 'aria-invalid="true"' : '' %>>
+    <% if (kind === 'password') { %><button class="reveal js-only" type="button" data-reveal="<%= id %>"><%- include('icon', { icon: 'eye' }) %><span>Mostrar senha</span></button><% } %>
+  </div>
+  <p id="<%= id %>-e" class="error" data-field-error <%- locals.error ? '' : 'hidden' %>><%- include('icon', { icon: 'alert' }) %><span><%= locals.error || '' %></span></p>
 </div>

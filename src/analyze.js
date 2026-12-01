@@ -1,4 +1,3 @@
-// Lê o projeto enviado: página inicial, título, tecnologias, capa e problemas comuns.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Parser } from 'htmlparser2';
@@ -72,15 +71,14 @@ function readHtml(text) {
   return r;
 }
 
-/** Resolve uma referência relativa. null = externa ou não verificável. */
 export function resolveRef(from, ref) {
   ref = ref.trim();
-  if (!ref || /[{}$<>]/.test(ref)) return null; // vazio ou modelo preenchido por JavaScript
+  if (!ref || /[{}$<>]/.test(ref)) return null;
   if (/^file:|^[a-z]:[\\/]/i.test(ref)) return { local: true };
   if (/^(#|%23|\/\/|[a-z][a-z0-9+.-]+:)/i.test(ref)) return null;
   let p = ref.split(/[?#]/)[0];
   if (!p) return null;
-  try { p = decodeURIComponent(p); } catch { /* usa como está */ }
+  try { p = decodeURIComponent(p); } catch {}
   p = p.normalize('NFC').replaceAll('\\', '/');
   const out = p.startsWith('/') ? [] : from.split('/').slice(0, -1);
   for (const s of p.split('/')) {
@@ -121,7 +119,6 @@ export async function analyze({ root, files: fileMap, ignored, bytes }) {
     const add = (kind) => problems.push({ kind, from, ref: ref.slice(0, 200) });
     if (r.local) return add('local');
     const p = r.path.toLowerCase();
-    // O servidor não diferencia maiúsculas de minúsculas, então isso não é problema aqui.
     if (!p || lower.has(p) || dirs.has(p) || lower.has(`${p}.html`)) return;
     add(/\.(php|asp|aspx|jsp|py)$/.test(p) ? 'server' : 'missing');
   };

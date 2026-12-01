@@ -134,7 +134,6 @@ test('recusa envios ruins com explicação e sem deixar lixo', async () => {
   const empty = await call('POST', '/painel/projetos', { cookie, accept: 'application/json', ...multipart({ title: 'x' }) });
   assert.equal(empty.status, 422);
   assert.deepEqual(fs.readdirSync(path.join(dir, 'tmp')), []);
-  // e a conta não fica travada depois dos erros
   assert.equal((await upload(cookie, { 'index.html': 'ok' })).status, 200);
 });
 
@@ -151,11 +150,11 @@ test('visualizador: tela cheia, só leitura até para quem é dono', async () =>
   const id = idOf(await upload(a.cookie, { 'index.html': '<title>Vitrine</title>' }, { visibility: 'unlisted' }));
   for (const cookie of [undefined, a.cookie]) {
     const { text } = await call('GET', '/projeto/vitrine', { cookie });
-    assert.match(text, /Sair do projeto/);
+    assert.match(text, /data-exit/);
     assert.match(text, /Publicado por<\/dt><dd>Caio/);
     assert.doesNotMatch(text, /<form|\/painel\//);
-    assert.doesNotMatch(text, /@x\.com/); // e-mail nunca aparece
-    assert.doesNotMatch(text, /href="\/aluno\//); // sem projeto na galeria, não há página do aluno
+    assert.doesNotMatch(text, /@x\.com/);
+    assert.doesNotMatch(text, /href="\/aluno\//);
   }
   await call('POST', `/painel/projetos/${id}`, { cookie: a.cookie, ...multipart({ title: 'Vitrine', visibility: 'public' }) });
   assert.match((await call('GET', '/projeto/vitrine')).text, /href="\/aluno\//);
@@ -266,6 +265,55 @@ test('conta: login, senha, edição e exclusão', async () => {
   assert.equal((await call('POST', '/conta/excluir', { cookie: l2.cookie, ...form({ current: 'outra-senha' }) })).status, 303);
   assert.equal(project(id), undefined);
   assert.ok(!fs.existsSync(path.join(dir, 'sites', String(id))));
+});
+
+test('ações definitivas passam por uma tela de confirmação que não muda nada', async () => {
+  const a = await signup('Lia'); const b = await signup('Rui');
+  const r = await upload(a.cookie, { 'index.html': '<title>Final</title>' }, { visibility: 'unlisted' });
+  const id = idOf(r);
+  const done = await call('GET', JSON.parse(r.text).redirect, { cookie: a.cookie });
+  assert.match(done.text, /Seu projeto está no ar/);
+  assert.match(done.text, /value="http:\/\/app\.test\/projeto\/final"/);
+  assert.match(done.text, /Só abre quem tiver o link/);
+  for (const url of [`/painel/projetos/${id}/excluir`, '/conta/excluir']) {
+    const { status, text } = await call('GET', url, { cookie: a.cookie });
+    assert.equal(status, 200);
+    assert.match(text, /O que vai acontecer/);
+    assert.match(text, /Não, manter/);
+  }
+  for (const url of [`/painel/projetos/${id}/excluir`, `/painel/projetos/${id}/pronto`, `/admin/projetos/${id}/bloqueio`]) {
+    assert.equal((await call('GET', url, { cookie: b.cookie })).status, 404, url);
+  }
+  assert.ok(project(id));
+  db.prepare("UPDATE users SET role='admin' WHERE email=?").run(b.email);
+  const uid = db.prepare('SELECT id FROM users WHERE email=?').get(a.email).id;
+  for (const url of ['senha', 'papel', 'excluir'].map((x) => `/admin/usuarios/${uid}/${x}`).concat(`/admin/projetos/${id}/bloqueio`)) {
+    assert.match((await call('GET', url, { cookie: b.cookie })).text, /O que vai acontecer/, url);
+  }
+  assert.equal(db.prepare('SELECT role FROM users WHERE id=?').get(uid).role, 'student');
+  assert.equal(project(id).blocked, 0);
+  const out = await call('POST', '/sair', { cookie: a.cookie });
+  assert.match((await call('GET', out.headers.location)).text, /Você saiu da sua conta/);
+});
+
+test('guia de cada tela: aparece na primeira vez e fica guardado na conta', async () => {
+  const a = await signup('Nina'); const b = await signup('Otto');
+  const body = async (cookie, url) => (await call('GET', url, { cookie })).text.match(/<body[^>]*>/)[0];
+  const js = fs.readFileSync(new URL('../public/guide.js', import.meta.url), 'utf8');
+  const id = idOf(await upload(a.cookie, { 'index.html': '<title>Guiado</title>' }));
+  const screens = { '/painel': 'painel', '/painel/novo': 'enviar', '/conta': 'conta', '/conta/excluir': 'confirmar', '/projeto/guiado': 'projeto', [`/painel/projetos/${id}`]: 'editar', [`/painel/projetos/${id}/pronto`]: 'publicado', '/': 'inicio' };
+  for (const [url, name] of Object.entries(screens)) {
+    assert.match(await body(a.cookie, url), new RegExp(`data-guide="${name}"`), url);
+    assert.doesNotMatch(await body(a.cookie, url), /data-guide-seen/, url);
+    assert.match(js, new RegExp(`^    '?${name}'?: \\[`, 'm'), name);
+    assert.equal((await call('POST', '/guia', { cookie: a.cookie, ...form({ tela: name }) })).status, 204);
+    assert.match(await body(a.cookie, url), /data-guide-seen/, url);
+  }
+  assert.match(await body(b.cookie, '/painel'), /data-guide="painel-vazio"/);
+  assert.doesNotMatch(await body(b.cookie, '/painel/novo'), /data-guide-seen/, 'cada conta tem o seu');
+  assert.equal((await call('POST', '/guia', { cookie: a.cookie, ...form({ tela: 'x,y' }) })).status, 422);
+  assert.equal((await call('POST', '/guia', { accept: 'application/json', ...form({ tela: 'painel' }) })).status, 401);
+  for (const url of ['/entrar', '/cadastro']) assert.match(await body(undefined, url), /data-guide=/);
 });
 
 test('administração tira do ar e gera senha', async () => {

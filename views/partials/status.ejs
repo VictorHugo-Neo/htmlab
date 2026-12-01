@@ -1,0 +1,1 @@
+<% const st = p.blocked ? ['off', 'stop', 'Fora do ar'] : p.visibility === 'public' ? ['on', 'globe', 'Na galeria, todos veem'] : ['link', 'link', 'Só quem tem o link vê']; %><span class="status <%= st[0] %>"><%- include('icon', { icon: st[1] }) %><%= st[2] %></span>

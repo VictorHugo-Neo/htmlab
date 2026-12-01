@@ -1,4 +1,3 @@
-// Entrega os sites dos alunos, sempre em origem separada da plataforma.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Parser } from 'htmlparser2';
@@ -23,16 +22,9 @@ function load(slug) {
   return { ...c, entry: p.entry };
 }
 
-// Revalidar o CSS antes de usar deixava a página aparecer sem estilo a cada navegação (visto no Firefox).
-// Aqui o navegador usa a cópia que tem e atualiza em segundo plano: versão nova aparece no carregamento seguinte.
 const ASSET = /\.(css|woff2?|ttf|otf|png|jpe?g|gif|webp|avif|svg|ico)$/i;
 const ASSET_CACHE = 'public, max-age=10, stale-while-revalidate=604800';
 
-/**
- * O Firefox pode pintar o <body> antes de o CSS chegar, e a página pisca sem estilo.
- * Um script em linha depois do CSS faz o navegador esperar por ele antes de ler o <body>.
- * Recebe e devolve latin1 (um byte por caractere), para não mexer na codificação do arquivo.
- */
 export function holdPaint(html) {
   let css = false; let at = -1;
   const parser = new Parser({
@@ -77,7 +69,6 @@ export function sitesHandler(req, res, next) {
     if (site.entry !== 'index.html') return res.redirect(`${m.base}/${encodePath(site.entry)}${query}`);
     p = 'index.html';
   }
-  // Só sai o que está na lista do projeto, então não há como escapar da pasta.
   const get = (f) => (site.exact.has(f) ? f : site.lower.get(f.toLowerCase()));
   const file = p.endsWith('/') ? get(`${p}index.html`) : get(p) || get(`${p}.html`);
   if (!file) {

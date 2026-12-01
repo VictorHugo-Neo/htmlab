@@ -1,3 +1,8 @@
 <%- include('partials/top') %>
-<section class="wrap narrow page"><h1><%= title %></h1><p><%= message %></p><p><a class="btn" href="/">Ver os projetos</a></p></section>
+<section class="wrap narrow page"><h1><%= title %></h1><p class="lead"><%= message %></p>
+  <div class="actions">
+    <% if (locals.login) { %><a class="btn" href="/entrar">Entrar na minha conta</a><% } %>
+    <button class="btn line js-only" type="button" data-history><%- include('partials/icon', { icon: 'back' }) %>Voltar para a página anterior</button>
+    <a class="btn <%= locals.login ? 'line' : '' %>" href="/">Ver os projetos</a>
+  </div></section>
 <%- include('partials/bottom') %>

@@ -1,4 +1,3 @@
-// npm run admin -- email@escola.br  → dá acesso de administração a uma conta já cadastrada
 import { db } from '../db.js';
 
 const email = process.argv[2];

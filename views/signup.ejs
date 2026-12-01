@@ -1,17 +1,18 @@
-<%- include('partials/top') %>
+<%- include('partials/top', { guide: 'cadastro' }) %>
+<% const wrong = ['name', 'email', 'password', 'code'].filter((k) => errors[k]).length; %>
 <section class="wrap narrow page">
   <h1>Criar conta</h1>
-  <p class="by">Seu nome e sua turma aparecem nos projetos. O e-mail fica só para você entrar.</p>
-  <form method="post" class="form">
-    <% if (errors.form) { %><p class="notice bad" role="alert"><%= errors.form %></p><% } %>
-    <%- include('partials/field', { name: 'name', label: 'Nome', value: values.name, error: errors.name, attrs: 'required maxlength="80" autocomplete="name"' }) %>
-    <%- include('partials/field', { name: 'class_name', label: 'Turma (opcional)', value: values.class_name, error: null, attrs: 'maxlength="60" list="turmas" autocomplete="off"' }) %>
+  <p class="lead">Com a conta você publica seus projetos. Seu nome e sua turma aparecem neles. Seu e-mail fica só para você entrar.</p>
+  <form method="post" class="form" data-check data-busy="Criando sua conta…">
+    <% if (errors.form || wrong) { %><%- include('partials/notice', { kind: 'bad', message: errors.form || `A conta ainda não foi criada. Corrija ${plural(wrong, 'campo marcado', 'campos marcados')} em vermelho.`, flash: true }) %><% } %>
+    <%- include('partials/field', { name: 'name', label: 'Seu nome', value: values.name, error: errors.name, attrs: 'required minlength="2" maxlength="80" autocomplete="name"' }) %>
+    <%- include('partials/field', { name: 'class_name', label: 'Turma (opcional)', value: values.class_name, error: null, hint: 'Exemplo: 3º A', attrs: 'maxlength="60" list="turmas" autocomplete="off"' }) %>
     <datalist id="turmas"><% for (const c of classes) { %><option value="<%= c %>"><% } %></datalist>
-    <%- include('partials/field', { name: 'email', label: 'E-mail', type: 'email', value: values.email, error: errors.email, attrs: 'required maxlength="160" autocomplete="email"' }) %>
-    <%- include('partials/field', { name: 'password', label: 'Senha', type: 'password', error: errors.password, hint: 'Pelo menos 8 caracteres.', attrs: 'required minlength="8" maxlength="200" autocomplete="new-password"' }) %>
-    <% if (needCode) { %><%- include('partials/field', { name: 'code', label: 'Código da turma', error: errors.code, hint: 'O professor informa este código.', attrs: 'required autocomplete="off"' }) %><% } %>
-    <button class="btn">Criar conta</button>
+    <%- include('partials/field', { name: 'email', label: 'E-mail', type: 'email', value: values.email, error: errors.email, hint: 'Exemplo: nome@gmail.com', attrs: 'required maxlength="160" autocomplete="email"' }) %>
+    <%- include('partials/field', { name: 'password', label: 'Crie uma senha', type: 'password', error: errors.password, hint: 'Pelo menos 8 letras ou números. Anote para não esquecer.', attrs: 'required minlength="8" maxlength="200" autocomplete="new-password"' }) %>
+    <% if (needCode) { %><%- include('partials/field', { name: 'code', label: 'Código da turma', error: errors.code, hint: 'O professor informa este código.', attrs: 'required autocomplete="off" autocapitalize="off" spellcheck="false"' }) %><% } %>
+    <button class="btn big">Criar minha conta</button>
   </form>
-  <p>Já tem conta? <a href="/entrar">Entrar</a></p>
+  <p><strong>Já tem conta?</strong> <a href="/entrar">Entrar</a></p>
 </section>
 <%- include('partials/bottom') %>

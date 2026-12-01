@@ -1,14 +1,16 @@
-<%- include('partials/top') %>
+<%- include('partials/top', { guide: 'entrar' }) %>
 <section class="wrap narrow page">
-  <h1>Entrar</h1>
-  <form method="post" action="/entrar" class="form">
-    <% if (error) { %><p class="notice bad" role="alert"><%= error %></p><% } %>
+  <h1>Entrar na sua conta</h1>
+  <% if (must && !error) { %><%- include('partials/notice', { kind: 'info', message: 'Para continuar, entre na sua conta.' }) %><% } %>
+  <form method="post" action="/entrar" class="form" data-check data-busy="Entrando…">
+    <% if (error) { %><%- include('partials/notice', { kind: 'bad', message: error, flash: true }) %><% } %>
     <input type="hidden" name="voltar" value="<%= back %>">
-    <%- include('partials/field', { name: 'email', label: 'E-mail', type: 'email', value: email, error: null, attrs: 'required autocomplete="email"' }) %>
+    <%- include('partials/field', { name: 'email', label: 'E-mail', type: 'email', value: email, error: null, hint: 'O mesmo que você usou para criar a conta.', attrs: 'required autocomplete="email"' }) %>
     <%- include('partials/field', { name: 'password', label: 'Senha', type: 'password', error: null, attrs: 'required autocomplete="current-password"' }) %>
-    <button class="btn">Entrar</button>
+    <button class="btn big">Entrar</button>
   </form>
-  <p>Ainda não tem conta? <a href="/cadastro">Criar conta</a></p>
-  <p class="hint">Esqueceu a senha? Peça ao professor para gerar uma nova.</p>
+  <h2 data-tour="ajuda">Precisa de ajuda?</h2>
+  <p><strong>Ainda não tem conta?</strong> <a href="/cadastro">Criar minha conta</a></p>
+  <p><strong>Esqueceu a senha?</strong> Peça ao professor para gerar uma nova.</p>
 </section>
 <%- include('partials/bottom') %>

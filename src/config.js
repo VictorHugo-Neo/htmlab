@@ -1,6 +1,5 @@
 import path from 'node:path';
 
-// O .env é opcional. Não usamos --env-file-if-exists: com --watch, o Node 22 cai se o arquivo não existir.
 try { process.loadEnvFile(); } catch (e) { if (e.code !== 'ENOENT') throw e; }
 
 const env = (k, d) => (process.env[k] === undefined || process.env[k] === '' ? d : process.env[k]);
@@ -26,10 +25,8 @@ export function parseSitesUrl(template, appUrl) {
   const prefix = inHost ? null : probe.pathname.slice(0, probe.pathname.indexOf('slug-x'));
   return {
     cspSource: inHost ? `${probe.protocol}//*${suffix}` : probe.origin,
-    // Se a plataforma mora em app.escola.br e os sites em {slug}.escola.br, "app" não pode virar projeto.
     appSlug: inHost && app.host.endsWith(suffix) ? app.host.slice(0, -suffix.length) : null,
     url: (slug) => template.replace('{slug}', slug).replace(/\/?$/, '/'),
-    /** {slug, rest, base} se o pedido é para um site de aluno; null se é para a plataforma. */
     match(host, pathname) {
       host = (host || '').toLowerCase();
       if (inHost) {

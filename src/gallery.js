@@ -1,4 +1,3 @@
-// Consulta da galeria pública: busca, turma, ordem e página.
 import { db, fold } from './db.js';
 
 const PER_PAGE = 24;
@@ -7,7 +6,6 @@ const ORDERS = { recentes: 'p.created_at DESC, p.id DESC', nome: 'fold(p.title),
 export const CARD = `p.id, p.slug, p.title, p.description, p.authors, p.version, p.auto_cover, p.custom_cover, p.updated_at, p.created_at,
   p.visibility, p.blocked, p.user_id, u.name AS owner_name, u.class_name`;
 
-/** Lê os filtros do endereço, com limites. Valor desconhecido vira o padrão. */
 export function readFilters(query) {
   return {
     q: String(query.q ?? '').trim().slice(0, 80),
@@ -33,7 +31,6 @@ export function listGallery({ q, turma, ordem, pagina }) {
   return { projects, total, page, pages };
 }
 
-/** Turmas com pelo menos um projeto na galeria. */
 export function galleryClasses() {
   return db.prepare(`SELECT MIN(u.class_name) name FROM projects p JOIN users u ON u.id = p.user_id
     WHERE ${PUBLIC} AND u.class_name <> '' GROUP BY fold(u.class_name) ORDER BY 1`).all().map((r) => r.name);

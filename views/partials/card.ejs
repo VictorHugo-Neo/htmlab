@@ -5,7 +5,8 @@
   </span>
   <div class="work-text">
     <h<%= level %> class="work-title"><a href="/projeto/<%= p.slug %>"><%= p.title %></a></h<%= level %>>
-    <p class="work-by"><%= p.authors %><% if (p.class_name) { %>, <%= p.class_name %><% } %></p>
+    <p class="work-by">Feito por <%= p.authors %><% if (p.class_name) { %>, <%= p.class_name %><% } %></p>
     <% if (p.description) { %><p class="work-about"><%= p.description %></p><% } %>
+    <p class="work-open" aria-hidden="true">Abrir projeto<%- include('icon', { icon: 'next' }) %></p>
   </div>
 </li>

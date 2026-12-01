@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { config } from './config.js';
-import { loadUser, sameOrigin, fail } from './auth.js';
+import { loadUser, sameOrigin, fail, NOT_FOUND } from './auth.js';
 import { UserError } from './ingest.js';
 import { sitesHandler } from './sites.js';
 import { publicRoutes } from './routes/public.js';
@@ -21,7 +21,7 @@ export function createApp() {
   app.set('view engine', 'ejs');
   app.set('views', path.join(here, '../views'));
 
-  app.use(sitesHandler); // antes de tudo: sites de alunos nunca tocam em sessão
+  app.use(sitesHandler);
 
   app.use((req, res, next) => {
     res.set({
@@ -36,9 +36,9 @@ export function createApp() {
   app.use('/static', express.static(path.join(here, '../public'), { maxAge: '1h' }));
 
   Object.assign(app.locals, {
-    // O endereço muda quando o arquivo muda, para ninguém ver página nova com estilo antigo do cache.
     asset: (f) => `/static/${f}?v=${Math.round(fs.statSync(path.join(here, '../public', f)).mtimeMs).toString(36)}`,
     siteUrl: config.sites.url,
+    projectUrl: (slug) => `${config.appUrl}/projeto/${slug}`,
     date: (t) => new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Sao_Paulo' }),
     size: (b) => (b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`),
     plural: (n, one, many) => `${n} ${n === 1 ? one : many}`,
@@ -51,13 +51,13 @@ export function createApp() {
 
   app.use(publicRoutes, accountRoutes, projectRoutes, adminRoutes);
 
-  app.use((req, res) => res.status(404).render('error', { title: 'Página não encontrada', message: 'Esse endereço não existe na plataforma.' }));
+  app.use((req, res) => res.status(404).render('error', { title: 'Página não encontrada', message: NOT_FOUND }));
   app.use((err, req, res, _next) => {
     if (res.headersSent) return res.destroy();
     if (err instanceof UserError) return fail(req, res, 422, err.message);
-    if (err.status >= 400 && err.status < 500) return fail(req, res, err.status, 'Não entendi o pedido. Volte e tente de novo.');
+    if (err.status >= 400 && err.status < 500) return fail(req, res, err.status, 'O pedido chegou incompleto. Volte para a página anterior e tente de novo.');
     console.error(err);
-    fail(req, res, 500, 'Algo falhou no servidor. Tente de novo em alguns instantes.');
+    fail(req, res, 500, 'O problema é no servidor, não foi algo que você fez. Espere um minuto e tente de novo. Se continuar, avise o professor.');
   });
   return app;
 }

@@ -1,4 +1,3 @@
-// Recebe o envio (ZIP ou pasta), guarda só arquivos de site e devolve a lista deles.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -17,14 +16,12 @@ const ALLOWED = new Set(('html htm css js mjs json map txt md xml svg webmanifes
 const SKIP_DIRS = new Set(['node_modules', '__macosx']);
 const SKIP_FILES = new Set(['thumbs.db', 'desktop.ini']);
 
-// Compactador antigo do Windows em português grava nomes em CP850, sem avisar.
 const CP850 = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤ÁÂÀ©╣║╗╝¢¥┐└┴┬├─┼ãÃ╚╔╩╦╠═╬¤ðÐÊËÈıÍÎÏ┘┌█▄¦Ì▀ÓßÔÒõÕµþÞÚÛÙýÝ¯´­±‗¾¶§÷¸°¨·¹³²■ ';
 export function decodeName(buf) {
-  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { /* não é UTF-8 */ }
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch {}
   return [...buf].map((b) => (b < 128 ? String.fromCharCode(b) : CP850[b - 128])).join('');
 }
 
-/** Caminho relativo seguro; null para ignorar; lança se for inválido. */
 export function cleanPath(raw) {
   const parts = raw.replaceAll('\\', '/').normalize('NFC').split('/').filter((s) => s && s !== '.');
   if (!parts.length) return null;
@@ -47,7 +44,7 @@ class Store {
 
   async write(rel, stream) {
     if (this.files.size >= config.maxFiles) throw new UserError(`O projeto passa de ${config.maxFiles} arquivos.`);
-    this.files.set(rel, 0); // reserva já, para o limite valer com gravações simultâneas
+    this.files.set(rel, 0);
     const dest = path.join(this.dir, ...rel.split('/'));
     let size = 0;
     const meter = new Transform({
@@ -89,7 +86,6 @@ function extractZip(file, store) {
             zip.openReadStream(entry, (e, s) => (e ? no(new UserError('O ZIP usa uma compactação que não conheço. Use o compactador do próprio sistema.')) : ok(s)));
           });
           try { await store.write(rel, stream); } catch (e) {
-            // erros de descompressão são culpa do ZIP; erros de disco sobem como estão
             if (e instanceof UserError || (e.code && !e.code.startsWith('Z_'))) throw e;
             throw new UserError(BROKEN);
           }
@@ -104,7 +100,6 @@ function extractZip(file, store) {
   });
 }
 
-/** Remove as pastas "de embrulho" comuns a todos os arquivos. */
 function unwrap(store) {
   const names = [...store.files.keys()];
   const common = names[0].split('/').slice(0, -1);
@@ -176,10 +171,6 @@ function readForm(req, tmp, store, out) {
   });
 }
 
-/**
- * Lê um formulário multipart: "zip" ou "files" formam o projeto, "cover" é a capa,
- * o resto vai em `fields`. Chame cleanup() ao terminar.
- */
 export async function receive(req) {
   const tmp = path.join(config.dataDir, 'tmp', crypto.randomUUID());
   await fs.promises.mkdir(path.join(tmp, 'site'), { recursive: true });

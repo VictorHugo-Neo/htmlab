@@ -45,13 +45,13 @@ CREATE TABLE IF NOT EXISTS projects (
 );
 CREATE INDEX IF NOT EXISTS projects_user ON projects(user_id);
 `);
-// Busca sem diferenciar acentos nem maiúsculas.
+if (!db.pragma('table_info(users)').some((c) => c.name === 'guides')) db.exec("ALTER TABLE users ADD COLUMN guides TEXT NOT NULL DEFAULT ''");
+
 export const fold = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 db.function('fold', { deterministic: true }, fold);
 
 export const siteDir = (p) => path.join(config.dataDir, 'sites', String(p.id), p.version);
 export const coverPath = (name) => path.join(config.dataDir, 'covers', name);
-/** Sobras de envios interrompidos por uma queda do servidor. */
 export function clearTmp() {
   const tmp = path.join(config.dataDir, 'tmp');
   for (const d of fs.readdirSync(tmp)) fs.rmSync(path.join(tmp, d), { recursive: true, force: true });

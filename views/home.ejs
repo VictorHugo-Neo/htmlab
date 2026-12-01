@@ -1,4 +1,4 @@
-<%- include('partials/top') %>
+<%- include('partials/top', { guide: total ? 'inicio' : q || turma ? null : 'inicio-vazio' }) %>
 <%
 const link = (o) => { const s = new URLSearchParams(); const v = { q, turma, ordem: ordem === 'nome' ? ordem : '', ...o }; for (const k in v) if (v[k]) s.set(k, v[k]); return s.size ? '/?' + s : '/'; };
 const filtered = Boolean(q || turma);
@@ -7,19 +7,21 @@ const showOrder = total > 1;
 %>
 <section class="wrap gallery">
   <div class="gallery-head">
-    <h1>Abra e use o que os alunos construíram</h1>
+    <div><h1>Abra e use o que os alunos construíram</h1>
+    <p class="by">Clique em um projeto para abrir. Não precisa ter conta.</p></div>
     <form class="search" action="/" role="search">
-      <label class="sr" for="q">Buscar por projeto ou aluno</label>
-      <input id="q" name="q" type="search" value="<%= q %>" placeholder="Projeto ou aluno" maxlength="80" autocomplete="off" enterkeyhint="search">
+      <label for="q">Buscar projeto ou aluno</label>
+      <div class="search-row">
+      <input id="q" name="q" type="search" value="<%= q %>" maxlength="80" autocomplete="off" enterkeyhint="search">
       <% if (turma) { %><input type="hidden" name="turma" value="<%= turma %>"><% } %>
       <% if (ordem === 'nome') { %><input type="hidden" name="ordem" value="nome"><% } %>
-      <button class="btn">Buscar</button>
+      <button class="btn"><%- include('partials/icon', { icon: 'search' }) %>Buscar</button></div>
     </form>
   </div>
   <% if (showClasses || showOrder) { %>
   <div class="filters">
     <% if (showClasses) { %>
-    <nav class="tabs classes" aria-label="Filtrar por turma">
+    <nav class="tabs classes" aria-label="Filtrar por turma"><span>Turma</span>
       <a href="<%= link({ turma: '' }) %>" <%- turma ? '' : 'aria-current="true"' %>>Todas as turmas</a>
       <% for (const c of classes) { %><a href="<%= link({ turma: c }) %>" <%- fold(c) === fold(turma) ? 'aria-current="true"' : '' %>><%= c %></a><% } %>
     </nav>
@@ -33,23 +35,23 @@ const showOrder = total > 1;
   </div>
   <% } %>
   <% if (filtered && total) { %>
-  <div class="found"><h2><%= plural(total, 'projeto', 'projetos') %><% if (q) { %> com “<%= q %>”<% } %><% if (turma) { %> em <%= turma %><% } %></h2><a href="<%= link({ q: '', turma: '' }) %>">Limpar filtros</a></div>
+  <div class="found"><h2><%= plural(total, 'projeto', 'projetos') %><% if (q) { %> com “<%= q %>”<% } %><% if (turma) { %> em <%= turma %><% } %></h2><a href="<%= link({ q: '', turma: '' }) %>">Limpar busca e ver todos</a></div>
   <% } else if (total) { %><h2 class="sr">Projetos</h2><% } %>
   <% if (projects.length) { %>
     <ul class="works"><% for (const p of projects) { %><%- include('partials/card', { p, level: 3 }) %><% } %></ul>
     <% if (pages > 1) { %>
     <nav class="pager" aria-label="Páginas">
-      <% if (page > 1) { %><a class="btn line" rel="prev" href="<%= link({ pagina: page - 1 }) %>">Anterior</a><% } %>
+      <% if (page > 1) { %><a class="btn line" rel="prev" href="<%= link({ pagina: page - 1 }) %>"><%- include('partials/icon', { icon: 'back' }) %>Página anterior</a><% } %>
       <span>Página <%= page %> de <%= pages %></span>
-      <% if (page < pages) { %><a class="btn line" rel="next" href="<%= link({ pagina: page + 1 }) %>">Próxima</a><% } %>
+      <% if (page < pages) { %><a class="btn line" rel="next" href="<%= link({ pagina: page + 1 }) %>">Próxima página<%- include('partials/icon', { icon: 'next' }) %></a><% } %>
     </nav>
     <% } %>
   <% } else if (filtered) { %>
     <div class="empty"><h2>Nenhum projeto<% if (q) { %> com “<%= q %>”<% } %><% if (turma) { %> em <%= turma %><% } %></h2><p>Tente só uma parte do nome, sem se preocupar com acentos.</p>
       <div class="actions"><% if (q && turma) { %><a class="btn" href="<%= link({ turma: '' }) %>">Buscar em todas as turmas</a><% } %><a class="btn line" href="/">Ver todos os projetos</a></div></div>
   <% } else { %>
-    <div class="empty"><h2>O quadro ainda está limpo</h2><p>Nenhum projeto foi publicado. O primeiro pode ser o seu.</p>
-      <a class="btn" href="<%= user ? '/painel/novo' : '/cadastro' %>"><%= user ? 'Enviar projeto' : 'Criar conta e enviar' %></a></div>
+    <div class="empty"><h2>Ainda não há projetos</h2><p>Nenhum projeto foi publicado. O primeiro pode ser o seu.</p>
+      <a class="btn" href="<%= user ? '/painel/novo' : '/cadastro' %>"><%= user ? 'Enviar projeto' : 'Criar conta para enviar' %></a></div>
   <% } %>
 </section>
 <%- include('partials/bottom') %>

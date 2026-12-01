@@ -1,14 +1,25 @@
-<%- include('partials/top') %>
+<%- include('partials/top', { guide: full ? null : 'enviar' }) %>
 <section class="wrap narrow page">
+  <%- include('partials/back', { to: '/painel', text: 'Voltar para Meus projetos' }) %>
   <h1>Enviar projeto</h1>
-  <form method="post" action="/painel/projetos" enctype="multipart/form-data" class="form" data-upload>
+  <% if (full) { %>
+  <%- include('partials/notice', { kind: 'warn', message: `Você já tem ${max} projetos, que é o limite. Exclua um para poder enviar outro.` }) %>
+  <p><a class="btn" href="/painel">Ver meus projetos</a></p>
+  <% } else { %>
+  <form method="post" action="/painel/projetos" enctype="multipart/form-data" class="form" data-upload data-check data-busy="Enviando…">
+    <h2>Passo 1 de 3: escolha os arquivos</h2>
     <%- include('partials/upload') %>
-    <p class="hint">Deixe o título e a descrição em branco para usar os que já estão na sua página.</p>
-    <%- include('partials/field', { name: 'title', label: 'Título (opcional)', error: null, attrs: 'maxlength="120" autocomplete="off"' }) %>
-    <div class="field"><label for="f-description">Descrição (opcional)</label><textarea id="f-description" name="description" rows="3" maxlength="1000"></textarea></div>
+    <h2>Passo 2 de 3: conte sobre o projeto</h2>
+    <p class="hint">Se deixar o título e a descrição em branco, usamos os que estão na sua página.</p>
+    <%- include('partials/field', { name: 'title', label: 'Título (opcional)', error: null, hint: 'Exemplo: Loja de camisetas', attrs: 'maxlength="120" autocomplete="off"' }) %>
+    <div class="field"><label for="f-description">Descrição (opcional)</label><p class="hint" id="f-description-h">Uma ou duas frases: o que é e para que serve.</p><textarea id="f-description" name="description" rows="3" maxlength="1000" aria-describedby="f-description-h"></textarea></div>
     <%- include('partials/field', { name: 'authors', label: 'Quem fez', value: user.name, error: null, hint: 'Se foi em dupla ou grupo, escreva todos os nomes.', attrs: 'maxlength="160" autocomplete="off"' }) %>
     <%- include('partials/visibility', { value: 'public' }) %>
-    <button class="btn">Publicar projeto</button>
+    <h2>Passo 3 de 3: publique</h2>
+    <p class="hint">Ao publicar, você recebe um link para mostrar o projeto. Dá para mudar ou excluir depois.</p>
+    <%- include('partials/sending') %>
+    <button class="btn big"><%- include('partials/icon', { icon: 'upload' }) %>Publicar projeto</button>
   </form>
+  <% } %>
 </section>
 <%- include('partials/bottom') %>
