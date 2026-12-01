@@ -292,6 +292,9 @@ td .actions { flex-wrap: nowrap; align-items: start; }
 .foot nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .foot nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--chalk); text-decoration: none; }
 .foot nav a:hover { text-decoration: underline; }
+.foot .foot-dev { flex: 1 0 100%; font-size: .9rem; }
+.foot-dev a { display: inline-block; padding-block: .5rem; color: var(--chalk); text-decoration: none; }
+.foot-dev a:hover { text-decoration: underline; }
 
 .guide { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; }
 html.guide-open { overflow: hidden; }
