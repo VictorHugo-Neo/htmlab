@@ -1,8 +1,8 @@
 <%- include('head') %>
 <% const here = (p) => (path === p ? 'aria-current="page"' : ''); %>
-<body <%- include('guide', { guide: locals.guide || null }) %>>
+<body id="topo" <%- include('guide', { guide: locals.guide || null }) %>>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header class="bar" id="topo">
+<header class="bar">
   <div class="wrap bar-in">
     <a class="brand" href="/" aria-label="HTMLab, página inicial"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 9 4 16l7 7M21 9l7 7-7 7" /></svg>HTMLab</a>
     <nav aria-label="Principal">

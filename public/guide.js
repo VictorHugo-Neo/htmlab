@@ -158,6 +158,8 @@
   let list = [];
   let at = 0;
   let locked = 0;
+  let origin = 0;
+  const bar = document.querySelector('.bar');
   let focused = title;
 
   function place() {
@@ -210,7 +212,8 @@
   function scroll(el) {
     const root = document.documentElement;
     const to = (top) => { scrollTo({ top, behavior: 'instant' }); locked = scrollY; };
-    if (!visible(el)) return to(0);
+    if (!visible(el) || el.closest('.bar')) return to(0);
+    const inset = bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0;
     const r = el.getBoundingClientRect();
     const top = scrollY + r.top;
     const vh = innerHeight;
@@ -219,12 +222,12 @@
     const fits = (y) => {
       const start = top - y;
       const end = start + r.height;
-      return start >= 8 && end <= vh - 8 && (end + need <= vh || start >= need || beside);
+      return start >= inset + 8 && end <= vh - 8 && (end + need <= vh || start >= need || beside);
     };
     const max = Math.max(0, root.scrollHeight - vh);
     const clamp = (y) => Math.min(max, Math.max(0, y));
-    const options = [scrollY, 0, clamp(top - (vh - r.height) / 2), clamp(top - 20), clamp(top + r.height + 20 - vh)];
-    to(options.find(fits) ?? clamp(top - 20));
+    const options = [scrollY, 0, clamp(top - (vh - r.height) / 2), clamp(top - inset - 20), clamp(top + r.height + 20 - vh)];
+    to(options.find(fits) ?? clamp(top - inset - 20));
   }
 
   function show(i) {
@@ -252,6 +255,7 @@
     const root = document.documentElement;
     root.classList.toggle('guide-gutter', innerWidth > root.clientWidth);
     root.classList.add('guide-open');
+    origin = scrollY;
     dialog.showModal();
     show(0);
   }
@@ -271,7 +275,7 @@
   dialog.addEventListener('close', () => {
     document.documentElement.classList.remove('guide-open', 'guide-gutter');
     remember();
-    if (!viewer) scrollTo({ top: 0, behavior: 'instant' });
+    if (!viewer) scrollTo({ top: origin, behavior: 'instant' });
   });
   for (const type of ['wheel', 'touchmove']) {
     dialog.addEventListener(type, (e) => {
